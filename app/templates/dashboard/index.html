@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} ({{ app_name_telugu }}) — Home Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-stack">
+  <!-- 1. Hero Row: Telugu Greeting, Live Clock & Weather Placeholder -->
+  <section class="hero-grid" aria-label="Home Overview">
+    <article class="card hero-welcome">
+      <div class="hero-top-row">
+        <div>
+          <div class="greeting-kicker">
+            <span>నమస్కారం</span>
+            <span>•</span>
+            <span>Welcome Home</span>
+          </div>
+          <h1 class="greeting-telugu" id="greetingTelugu">{{ greeting.telugu }}</h1>
+          <p class="greeting-english" id="greetingEnglish">
+            {{ greeting.transliteration }} — {{ greeting.english }}
+          </p>
+          <p class="greeting-subtitle" id="greetingSubtitle">{{ greeting.subtitle }}</p>
+        </div>
+
+        <div class="clock-panel" aria-live="polite">
+          <div class="live-time" id="liveTime">{{ now.strftime("%I:%M %p") }}</div>
+          <div class="live-date" id="liveDate">{{ now.strftime("%A, %d %B %Y") }}</div>
+          <div class="live-day-te" id="liveDayTe"></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card weather-card" aria-label="Home Weather Placeholder">
+      <div class="card-header" style="margin-bottom: 0.3rem;">
+        <div class="card-title-group">
+          <h2 class="card-title">{{ weather.location }}</h2>
+          <span class="card-subtitle-te">{{ weather.location_te }}</span>
+        </div>
+        <span class="badge badge-ochre">Placeholder</span>
+      </div>
+
+      <div class="weather-main">
+        <div>
+          <div class="weather-temp">{{ weather.temperature }}</div>
+          <div class="weather-condition">{{ weather.condition }}</div>
+          <div class="weather-condition-te">{{ weather.condition_te }}</div>
+        </div>
+        <div class="weather-icon-wrap" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="weather-metrics">
+        <div class="weather-metric">
+          <span class="metric-label">Feels Like</span>
+          <span class="metric-value">{{ weather.feels_like }}</span>
+        </div>
+        <div class="weather-metric">
+          <span class="metric-label">Humidity</span>
+          <span class="metric-value">{{ weather.humidity }}</span>
+        </div>
+        <div class="weather-metric">
+          <span class="metric-label">Breeze</span>
+          <span class="metric-value">{{ weather.breeze }}</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 2. Daily Quote -->
+  <section class="card quote-banner" aria-label="Daily Quote">
+    <div class="quote-content">
+      <p class="quote-telugu">“{{ quote.telugu }}”</p>
+      <p class="quote-english">“{{ quote.english }}”</p>
+    </div>
+    <div class="quote-meta">
+      <span class="badge badge-olive">{{ quote.attribution }}</span>
+    </div>
+  </section>
+
+  <!-- 3. Room Status Cards -->
+  <section aria-label="Room Status Overview">
+    <div class="section-heading-row">
+      <h2 class="section-heading">
+        Room Status
+        <span class="section-heading-te">గదుల స్థితి</span>
+      </h2>
+      <span class="badge badge-neutral">ESP32 Ready • Preview</span>
+    </div>
+
+    <div class="rooms-grid">
+      {% for room in rooms %}
+      <article class="card room-card" data-accent="{{ room.accent }}">
+        <div class="room-top">
+          <div>
+            <h3 class="room-name">{{ room.name }}</h3>
+            <span class="room-name-te">{{ room.name_te }}</span>
+          </div>
+          <span class="room-temp">{{ room.temp }}</span>
+        </div>
+
+        <p class="room-devices">{{ room.devices }}</p>
+
+        <div class="room-footer">
+          <span>{{ room.occupancy }}</span>
+          <span class="badge badge-olive">{{ room.status }}</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 4. Main Content Bento: Schedule, Tasks, Groceries & Announcements -->
+  <section class="bento-grid" aria-label="Daily Family Updates">
+    <!-- Today's Schedule -->
+    <article class="card col-schedule">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">Today's Schedule</h2>
+          <span class="card-subtitle-te">నేటి కార్యక్రమాలు</span>
+        </div>
+        <span class="badge badge-terracotta">{{ schedule|length }} Events</span>
+      </div>
+
+      <div class="schedule-list">
+        {% for item in schedule %}
+        <div class="schedule-item">
+          <div class="schedule-time">{{ item.time }}</div>
+          <div>
+            <div class="schedule-title">{{ item.title }}</div>
+            <div class="schedule-meta">
+              <span class="telugu-text">{{ item.title_te }}</span>
+              <span>{{ item.person }} • {{ item.tag }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <!-- Household Tasks -->
+    <article class="card col-tasks">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 class="card-title">Household Tasks</h2>
+          <span class="card-subtitle-te">ఇంటి పనులు</span>
+        </div>
+        <span class="badge badge-olive" id="taskCounter">0/{{ tasks|length }} Done</span>
+      </div>
+
+      <div class="task-list">
+        {% for task in tasks %}
+        <label class="task-item {% if task.done %}is-done{% endif %}" for="{{ task.id }}">
+          <input
+            type="checkbox"
+            class="task-checkbox js-task-toggle"
+            id="{{ task.id }}"
+            {% if task.done %}checked{% endif %}
+          />
+          <div class="task-body">
+            <div class="task-title">{{ task.title }}</div>
+            <div class="task-title-te">{{ task.title_te }}</div>
+            <div class="task-meta">
+              <span class="badge badge-neutral">{{ task.assignee }}</span>
+              <span>{{ task.priority }}</span>
+            </div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </article>
+
+    <!-- Groceries & Family Announcements -->
+    <div class="col-side-stack">
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Grocery Reminders</h2>
+            <span class="card-subtitle-te">కిరాణా జాబితా</span>
+          </div>
+          <span class="badge badge-ochre">{{ groceries|length }} Items</span>
+        </div>
+
+        <div class="grocery-list">
+          {% for item in groceries %}
+          <div class="grocery-item">
+            <div>
+              <div class="grocery-name">{{ item.name }}</div>
+              <div class="grocery-name-te">{{ item.name_te }}</div>
+            </div>
+            <div class="grocery-right">
+              <span class="grocery-qty">{{ item.qty }}</span>
+              {% if item.urgent %}
+              <span class="badge badge-terracotta">Today</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title">Family Board</h2>
+            <span class="card-subtitle-te">కుటుంబ ప్రకటనలు</span>
+          </div>
+          <span class="badge badge-neutral">Notes</span>
+        </div>
+
+        <div class="announcement-list">
+          {% for note in announcements %}
+          <div class="announcement-card" data-tone="{{ note.tone }}">
+            <div class="announcement-title">{{ note.title }}</div>
+            <p class="announcement-message">{{ note.message }}</p>
+            <div class="announcement-footer">
+              {{ note.author }} • {{ note.posted }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

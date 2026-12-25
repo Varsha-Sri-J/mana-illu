@@ -1,0 +1,6 @@
+Flask>=3.1.0
+Flask-SQLAlchemy>=3.1.1
+SQLAlchemy>=2.0.36
+python-dotenv>=1.0.1
+# Uncomment below when migrating from SQLite to PostgreSQL in future phases:
+# psycopg[binary]>=3.2.0
