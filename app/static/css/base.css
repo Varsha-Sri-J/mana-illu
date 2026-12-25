@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Mana Illu Base Styles, Sidebar Layout & Reusable Components
+   Mana Illu Base Styles
+   Vintage Telugu Newspaper & Andhra Noticeboard Shell
    ========================================================================== */
 
 *,
@@ -9,7 +10,8 @@
 }
 
 html {
-  font-size: 16px;
+  /* Larger base scale for effortless reading by parents and elders */
+  font-size: 17px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -17,11 +19,33 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bg-canvas);
+  background-color: #ede2cc;
   color: var(--text-primary);
-  font-family: var(--font-sans), var(--font-telugu);
-  line-height: 1.5;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  font-family: var(--font-telugu), var(--font-english);
+  line-height: 1.58;
+  position: relative;
+}
+
+/* Nostalgic Andhra Verandah & Coconut Background Layer */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: url("../images/andhra-verandah-bg.svg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  filter: saturate(0.72) contrast(0.92);
+}
+
+/* Soft Aged-Ivory Paper Overlay + Subtle Newsprint Grain */
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg-overlay);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  transition: background-color var(--transition-fast);
 }
 
 h1,
@@ -29,9 +53,9 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-family: var(--font-display), var(--font-telugu);
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--font-telugu), var(--font-english);
+  font-weight: 700;
+  line-height: 1.28;
   color: var(--text-primary);
 }
 
@@ -50,27 +74,28 @@ a {
   text-decoration: none;
 }
 
-.telugu-text {
-  font-family: var(--font-telugu), var(--font-sans);
+.en-text {
+  font-family: var(--font-english);
 }
 
-/* App Shell Layout */
+/* App Shell */
 .app-shell {
   display: flex;
   min-height: 100vh;
 }
 
-/* Sidebar Navigation */
+/* Sidebar — Vertical Noticeboard Column */
 .sidebar {
   width: var(--sidebar-width);
   flex-shrink: 0;
   background-color: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
-  padding: 1.5rem 1.15rem;
+  backdrop-filter: blur(5px);
+  border-right: 2px solid var(--border-rule);
+  padding: 1.35rem 1.15rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -79,166 +104,174 @@ a {
   transition: transform 240ms ease, background-color var(--transition-fast);
 }
 
+/* Brand Header with Family Photograph */
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.35rem 0.45rem 1.15rem;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 0.9rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 2px double var(--border-rule);
 }
 
-.brand-emblem {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--accent-terracotta), var(--accent-ochre));
-  color: #fffdf9;
-  display: grid;
-  place-items: center;
+.family-logo-frame {
+  width: 88px;
+  height: 66px;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(184, 93, 67, 0.28);
+  padding: 3px;
+  background-color: var(--teak-frame);
+  border: 1.5px solid var(--accent-brass);
+  border-radius: 4px;
+  box-shadow: var(--shadow-frame);
+  overflow: hidden;
+}
+
+.family-logo-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center center;
+  border: 1px solid rgba(250, 243, 227, 0.45);
+  border-radius: 2px;
+  filter: none;
 }
 
 .brand-titles {
   display: flex;
   flex-direction: column;
-}
-
-.brand-name {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  min-width: 0;
 }
 
 .brand-telugu {
-  font-family: var(--font-telugu);
-  font-size: 0.9rem;
-  color: var(--accent-terracotta);
+  font-family: var(--font-telugu-display);
+  font-size: 1.85rem;
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--accent-oxide);
+}
+
+.brand-english {
+  font-family: var(--font-english);
+  font-size: 0.95rem;
   font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
 }
 
 .sidebar-section-label {
-  font-size: 0.72rem;
+  font-family: var(--font-telugu);
+  font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-muted);
-  padding: 0.9rem 0.7rem 0.45rem;
+  padding: 0.85rem 0.4rem 0.35rem;
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: 0.35rem;
 }
 
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .nav-item {
   width: 100%;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.78rem 0.85rem;
-  min-height: 46px;
-  border-radius: var(--radius-sm);
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sharp);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.96rem;
-  font-weight: 500;
   text-align: left;
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .nav-item:hover {
-  background-color: var(--bg-surface-muted);
+  background-color: var(--bg-surface-inset);
+  border-color: var(--border-hairline);
   color: var(--text-primary);
 }
 
 .nav-item.is-active {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-surface-strong);
+  border-color: var(--border-rule);
+  border-left: 4px solid var(--accent-oxide);
   color: var(--text-primary);
-  font-weight: 600;
-  border-color: var(--border-subtle);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-paper);
 }
 
-.nav-item.is-active .nav-icon {
-  color: var(--accent-terracotta);
-}
-
-.nav-item-main {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.nav-icon {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--text-muted);
-}
-
-.nav-soon-badge {
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0.16rem 0.5rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-surface-muted);
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-}
-
-/* Sidebar Footer Controls */
-.sidebar-footer {
+.nav-item-text {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-subtle);
+  line-height: 1.25;
+}
+
+.nav-te {
+  font-family: var(--font-telugu);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.nav-en {
+  font-family: var(--font-english);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.nav-tag {
+  font-family: var(--font-telugu);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px dotted var(--border-rule);
+}
+
+.nav-item.is-active .nav-tag {
+  color: var(--accent-oxide);
+  border-bottom-color: var(--accent-oxide);
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  padding-top: 0.9rem;
+  border-top: 2px double var(--border-rule);
 }
 
 .control-button {
   width: 100%;
-  min-height: 46px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 0.9rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--border-rule);
   background-color: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.92rem;
   font-weight: 600;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .control-button:hover {
-  border-color: var(--border-strong);
+  background-color: var(--bg-surface-strong);
+  border-color: var(--accent-brass);
 }
 
-.control-button:active {
-  transform: scale(0.99);
+.control-mode-text {
+  font-family: var(--font-english);
+  font-size: 0.8rem;
+  color: var(--accent-oxide);
+  font-weight: 700;
 }
 
-.control-label {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.control-pill {
-  font-size: 0.76rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--accent-terracotta-soft);
-  color: var(--accent-terracotta);
-}
-
-/* Main Content Area */
+/* Main Content Wrapper */
 .main-wrapper {
   flex: 1;
   min-width: 0;
@@ -250,9 +283,11 @@ a {
   display: none;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1.1rem;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
   background-color: var(--bg-sidebar);
-  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(6px);
+  border-bottom: 2px solid var(--border-rule);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -261,17 +296,40 @@ a {
 .mobile-brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.1rem;
+  gap: 0.65rem;
+}
+
+.mobile-logo-frame {
+  width: 54px;
+  height: 42px;
+  padding: 2px;
+  background-color: var(--teak-frame);
+  border: 1px solid var(--accent-brass);
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mobile-brand-te {
+  font-family: var(--font-telugu-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: var(--accent-oxide);
+  line-height: 1.05;
+}
+
+.mobile-brand-en {
+  font-family: var(--font-english);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  display: block;
 }
 
 .icon-btn {
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--border-rule);
   background-color: var(--bg-surface);
   display: grid;
   place-items: center;
@@ -281,100 +339,96 @@ a {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(25, 18, 14, 0.45);
-  backdrop-filter: blur(2px);
+  background: rgba(25, 17, 12, 0.5);
   z-index: 35;
 }
 
 .main-content {
   flex: 1;
   width: 100%;
-  max-width: 1440px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 1.75rem 2rem 2.5rem;
+  padding: 1.5rem 1.85rem 2.5rem;
 }
 
-/* Reusable Card & Pill Primitives */
-.card {
+/* Newspaper / Noticeboard Panel Primitive */
+.paper-panel {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 1.4rem 1.5rem;
-  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--border-rule);
+  border-top: 3px solid var(--text-primary);
+  border-radius: var(--radius-card);
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-paper);
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.card-header {
+.panel-header {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.1rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 1rem;
+  border-bottom: 1.5px solid var(--border-hairline);
 }
 
-.card-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+.panel-title-te {
+  font-family: var(--font-telugu-display);
+  font-size: 1.48rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--accent-oxide);
 }
 
-.card-title {
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.card-subtitle-te {
-  font-family: var(--font-telugu);
-  font-size: 0.85rem;
+.panel-title-en {
+  font-family: var(--font-english);
+  font-size: 0.86rem;
   color: var(--text-muted);
+  display: block;
+  margin-top: 0.1rem;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.28rem 0.7rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 600;
+.panel-kicker {
+  font-family: var(--font-telugu);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent-oxide);
   white-space: nowrap;
 }
 
-.badge-terracotta {
-  background-color: var(--accent-terracotta-soft);
-  color: var(--accent-terracotta);
+/* Restrained Muggu-Inspired Divider Motif */
+.muggu-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--accent-brass);
 }
 
-.badge-olive {
-  background-color: var(--accent-olive-soft);
-  color: var(--accent-olive);
+.muggu-divider::before,
+.muggu-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-rule), transparent);
 }
 
-.badge-ochre {
-  background-color: var(--accent-ochre-soft);
-  color: var(--accent-ochre);
-}
-
-.badge-neutral {
-  background-color: var(--bg-surface-muted);
-  color: var(--text-secondary);
-}
-
-/* Toast Notification for Phase 2+ Preview Links */
+/* Toast Notification */
 .toast {
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
-  max-width: 360px;
-  padding: 0.9rem 1.15rem;
-  border-radius: var(--radius-md);
+  max-width: 380px;
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--radius-sharp);
   background-color: var(--text-primary);
-  color: var(--bg-surface);
-  font-size: 0.92rem;
-  font-weight: 500;
-  box-shadow: var(--shadow-elevated);
+  color: #faf4e6;
+  border: 1px solid var(--accent-brass);
+  font-size: 0.94rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-frame);
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   pointer-events: none;
   transition: opacity 200ms ease, transform 200ms ease;
   z-index: 60;
@@ -385,8 +439,7 @@ a {
   transform: translateY(0);
 }
 
-/* Responsive Sidebar Breakpoint */
-@media (max-width: 960px) {
+@media (max-width: 980px) {
   .mobile-topbar {
     display: flex;
   }
@@ -396,7 +449,7 @@ a {
     left: 0;
     top: 0;
     transform: translateX(-100%);
-    box-shadow: var(--shadow-elevated);
+    box-shadow: var(--shadow-frame);
   }
 
   .sidebar.is-open {
@@ -408,6 +461,12 @@ a {
   }
 
   .main-content {
-    padding: 1.25rem 1.1rem 2rem;
+    padding: 1.15rem 1rem 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  html {
+    font-size: 16px;
   }
 }

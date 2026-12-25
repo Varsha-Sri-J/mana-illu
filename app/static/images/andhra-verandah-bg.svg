@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2e6ce" />
+      <stop offset="55%" stop-color="#e7d6b6" />
+      <stop offset="100%" stop-color="#d7c29e" />
+    </linearGradient>
+    <linearGradient id="roofClay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9e533e" />
+      <stop offset="100%" stop-color="#7c3b2a" />
+    </linearGradient>
+    <linearGradient id="wallLime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#efe4cc" />
+      <stop offset="100%" stop-color="#dfd0b2" />
+    </linearGradient>
+    <linearGradient id="courtyardEarth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cfb896" />
+      <stop offset="100%" stop-color="#b99e77" />
+    </linearGradient>
+    <linearGradient id="sunGlow" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+      <stop offset="0%" stop-color="#fff4d8" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#e7d6b6" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Warm morning ivory sky -->
+  <rect width="1600" height="900" fill="url(#skyWash)" />
+  <circle cx="1220" cy="190" r="240" fill="url(#sunGlow)" />
+
+  <!-- Distant soft village treeline -->
+  <path d="M0 575 Q180 530 360 565 T760 555 T1180 570 T1600 545 L1600 660 L0 660 Z" fill="#8d9676" opacity="0.45" />
+  <path d="M0 600 Q240 565 480 595 T960 585 T1360 605 T1600 585 L1600 680 L0 680 Z" fill="#737f5e" opacity="0.48" />
+
+  <!-- Swaying Coconut Palms (Left Grove) -->
+  <g opacity="0.68">
+    <path d="M165 650 Q190 450 235 215" stroke="#6c5844" stroke-width="16" stroke-linecap="round" fill="none" />
+    <path d="M165 650 Q190 450 235 215" stroke="#534232" stroke-width="6" stroke-dasharray="6 14" fill="none" opacity="0.5" />
+    <!-- Fronds -->
+    <g fill="#5b6b4b">
+      <path d="M235 215 Q145 170 70 225 Q150 205 235 215 Z" />
+      <path d="M235 215 Q165 130 105 145 Q175 165 235 215 Z" />
+      <path d="M235 215 Q245 120 315 110 Q270 155 235 215 Z" />
+      <path d="M235 215 Q325 155 395 210 Q315 190 235 215 Z" />
+      <path d="M235 215 Q310 235 350 310 Q285 260 235 215 Z" />
+      <path d="M235 215 Q160 250 115 320 Q180 270 235 215 Z" />
+    </g>
+
+    <path d="M85 660 Q95 495 120 315" stroke="#75614c" stroke-width="12" stroke-linecap="round" fill="none" />
+    <g fill="#687857" opacity="0.9">
+      <path d="M120 315 Q50 285 10 325 Q65 310 120 315 Z" />
+      <path d="M120 315 Q75 245 35 255 Q85 275 120 315 Z" />
+      <path d="M120 315 Q140 240 205 245 Q160 275 120 315 Z" />
+      <path d="M120 315 Q185 290 235 340 Q175 315 120 315 Z" />
+    </g>
+  </g>
+
+  <!-- Swaying Coconut Palms (Right Grove) -->
+  <g opacity="0.7">
+    <path d="M1445 655 Q1405 450 1350 190" stroke="#6a5642" stroke-width="17" stroke-linecap="round" fill="none" />
+    <g fill="#566647">
+      <path d="M1350 190 Q1255 150 1180 205 Q1265 185 1350 190 Z" />
+      <path d="M1350 190 Q1290 105 1225 118 Q1295 142 1350 190 Z" />
+      <path d="M1350 190 Q1375 95 1445 92 Q1395 135 1350 190 Z" />
+      <path d="M1350 190 Q1445 135 1525 190 Q1440 175 1350 190 Z" />
+      <path d="M1350 190 Q1435 215 1485 295 Q1415 242 1350 190 Z" />
+      <path d="M1350 190 Q1275 230 1235 305 Q1295 252 1350 190 Z" />
+    </g>
+
+    <path d="M1530 665 Q1505 510 1475 330" stroke="#75614c" stroke-width="12" stroke-linecap="round" fill="none" />
+    <g fill="#687857" opacity="0.88">
+      <path d="M1475 330 Q1405 300 1365 340 Q1420 325 1475 330 Z" />
+      <path d="M1475 330 Q1460 255 1525 245 Q1495 282 1475 330 Z" />
+      <path d="M1475 330 Q1545 300 1595 350 Q1530 328 1475 330 Z" />
+    </g>
+  </g>
+
+  <!-- Traditional Courtyard Earth & Verandah Plinth -->
+  <rect x="0" y="640" width="1600" height="260" fill="url(#courtyardEarth)" />
+
+  <!-- Secondary Neighboring Tiled Roof House (Left Midground) -->
+  <g opacity="0.58">
+    <polygon points="150,490 420,490 380,415 190,415" fill="#9a5643" />
+    <rect x="175" y="490" width="220" height="150" fill="#e4d6b8" />
+    <rect x="255" y="535" width="46" height="105" fill="#68462f" />
+  </g>
+
+  <!-- Main Traditional Andhra Penkutillu House & Verandah (Center-Right) -->
+  <g opacity="0.84">
+    <!-- Upper Main Clay Tile Roof -->
+    <polygon points="410,445 1230,445 1140,320 500,320" fill="url(#roofClay)" />
+    <!-- Subtle tile rib lines -->
+    <g stroke="#5e2a1d" stroke-width="2" opacity="0.32">
+      <line x1="530" y1="320" x2="465" y2="445" />
+      <line x1="610" y1="320" x2="565" y2="445" />
+      <line x1="690" y1="320" x2="665" y2="445" />
+      <line x1="770" y1="320" x2="765" y2="445" />
+      <line x1="850" y1="320" x2="865" y2="445" />
+      <line x1="930" y1="320" x2="965" y2="445" />
+      <line x1="1010" y1="320" x2="1065" y2="445" />
+      <line x1="1090" y1="320" x2="1165" y2="445" />
+    </g>
+
+    <!-- Lime-washed House Walls -->
+    <rect x="465" y="445" width="710" height="195" fill="url(#wallLime)" />
+
+    <!-- Deep Verandah Overhang Roof (Panchangi / Vasara) -->
+    <polygon points="370,505 1265,505 1195,435 440,435" fill="#884231" />
+    <rect x="370" y="505" width="895" height="9" fill="#523320" />
+
+    <!-- Shaded Verandah Interior -->
+    <rect x="465" y="514" width="710" height="126" fill="#cbb695" opacity="0.6" />
+
+    <!-- Carved Teakwood Verandah Pillars -->
+    <g fill="#543622">
+      <rect x="475" y="514" width="16" height="126" />
+      <rect x="645" y="514" width="16" height="126" />
+      <rect x="985" y="514" width="16" height="126" />
+      <rect x="1150" y="514" width="16" height="126" />
+      <!-- Pillar capitals -->
+      <rect x="469" y="514" width="28" height="10" rx="2" />
+      <rect x="639" y="514" width="28" height="10" rx="2" />
+      <rect x="979" y="514" width="28" height="10" rx="2" />
+      <rect x="1144" y="514" width="28" height="10" rx="2" />
+    </g>
+
+    <!-- Traditional Double Teak Doorway with Brass Studs -->
+    <rect x="780" y="530" width="88" height="110" fill="#472b1a" />
+    <rect x="788" y="538" width="34" height="102" fill="#5e3b25" />
+    <rect x="826" y="538" width="34" height="102" fill="#5e3b25" />
+    <circle cx="817" cy="590" r="3" fill="#c79e4a" />
+    <circle cx="831" cy="590" r="3" fill="#c79e4a" />
+    <!-- Mango leaf toranam hint above door -->
+    <path d="M776 530 Q798 542 824 530 Q850 542 872 530" stroke="#5b6d49" stroke-width="5" fill="none" />
+
+    <!-- Wooden Windows with Teak Bars -->
+    <rect x="538" y="544" width="56" height="58" fill="#573824" />
+    <rect x="544" y="550" width="44" height="46" fill="#3a2518" opacity="0.7" />
+    <rect x="1050" y="544" width="56" height="58" fill="#573824" />
+    <rect x="1056" y="550" width="44" height="46" fill="#3a2518" opacity="0.7" />
+
+    <!-- Raised Arugu (Verandah Seating Plinth) & Oxide Floor Edge -->
+    <rect x="445" y="640" width="750" height="24" fill="#9c4232" opacity="0.82" />
+    <rect x="740" y="664" width="168" height="16" fill="#8b3829" opacity="0.75" />
+
+    <!-- Tulsi Kota (Courtyard Planter) -->
+    <g transform="translate(335, 595)">
+      <rect x="0" y="25" width="44" height="45" fill="#d8c6a6" stroke="#8a7257" stroke-width="2" />
+      <rect x="-5" y="18" width="54" height="9" fill="#9c4232" opacity="0.8" />
+      <circle cx="22" cy="8" r="14" fill="#586b47" opacity="0.85" />
+      <circle cx="12" cy="12" r="9" fill="#687a55" opacity="0.85" />
+      <circle cx="32" cy="12" r="9" fill="#687a55" opacity="0.85" />
+    </g>
+  </g>
+</svg>

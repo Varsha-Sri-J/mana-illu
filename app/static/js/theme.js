@@ -25,11 +25,11 @@
       // Ignore storage errors in private browsing
     }
     if (themeLabel) {
-      themeLabel.textContent = theme === "dark" ? "Evening Dark" : "Warm Light";
+      themeLabel.textContent = theme === "dark" ? "Evening Teak" : "Aged Ivory";
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "dark" ? "#191411" : "#f7f1e8");
+      metaTheme.setAttribute("content", theme === "dark" ? "#18110d" : "#f5eede");
     }
   }
 
@@ -38,7 +38,6 @@
     applyTheme(current === "dark" ? "light" : "dark");
   }
 
-  // Sync label on initial load
   const initialTheme = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
   applyTheme(initialTheme);
 
@@ -70,7 +69,7 @@
     });
   }
 
-  // Gentle notice for Phase 2+ sidebar placeholders
+  // Notice for Phase 2+ sidebar items
   function showToast(message) {
     if (!toastEl) return;
     toastEl.textContent = message;
@@ -83,8 +82,8 @@
 
   document.querySelectorAll(".js-coming-soon").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      const feature = btn.getAttribute("data-feature") || "This module";
-      showToast(feature + " is planned for Phase 2+.");
+      const feature = btn.getAttribute("data-feature") || "ఈ విభాగం";
+      showToast(feature + " — రాబోయే దశలో చేర్చబడుతుంది.");
       setMenuOpen(false);
     });
   });

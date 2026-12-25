@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name }} ({{ app_name_telugu }}) — Home Dashboard{% endblock %}
+{% block title %}{{ app_name_telugu }} • {{ app_name }}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
@@ -8,48 +8,48 @@
 
 {% block content %}
 <div class="dashboard-stack">
-  <!-- 1. Hero Row: Telugu Greeting, Live Clock & Weather Placeholder -->
-  <section class="hero-grid" aria-label="Home Overview">
-    <article class="card hero-welcome">
-      <div class="hero-top-row">
+  <!-- 1. Vintage Telugu Newspaper Masthead & Weather Notice -->
+  <section class="masthead-grid" aria-label="ఇంటి ముఖ్యాంశాలు • Home Masthead">
+    <article class="paper-panel masthead-panel">
+      <div class="toranam-rule" aria-hidden="true"></div>
+      <div class="masthead-dateline">
+        <span class="masthead-edition">మన ఇల్లు — గృహ సమాచార పత్రిక</span>
+        <span class="en-text">Home Noticeboard • Living Room Display</span>
+      </div>
+
+      <div class="masthead-body">
         <div>
-          <div class="greeting-kicker">
-            <span>నమస్కారం</span>
-            <span>•</span>
-            <span>Welcome Home</span>
-          </div>
           <h1 class="greeting-telugu" id="greetingTelugu">{{ greeting.telugu }}</h1>
-          <p class="greeting-english" id="greetingEnglish">
-            {{ greeting.transliteration }} — {{ greeting.english }}
-          </p>
-          <p class="greeting-subtitle" id="greetingSubtitle">{{ greeting.subtitle }}</p>
+          <p class="greeting-english" id="greetingEnglish">{{ greeting.english }}</p>
+          <p class="greeting-subtitle-te" id="greetingSubtitle">{{ greeting.subtitle }}</p>
+          <p class="greeting-subtitle-en" id="greetingSubtitleEn">{{ greeting.subtitle_en }}</p>
         </div>
 
-        <div class="clock-panel" aria-live="polite">
+        <div class="clock-box" aria-live="polite">
           <div class="live-time" id="liveTime">{{ now.strftime("%I:%M %p") }}</div>
-          <div class="live-date" id="liveDate">{{ now.strftime("%A, %d %B %Y") }}</div>
           <div class="live-day-te" id="liveDayTe"></div>
+          <div class="live-date" id="liveDate">{{ now.strftime("%d %B %Y") }}</div>
         </div>
       </div>
     </article>
 
-    <article class="card weather-card" aria-label="Home Weather Placeholder">
-      <div class="card-header" style="margin-bottom: 0.3rem;">
-        <div class="card-title-group">
-          <h2 class="card-title">{{ weather.location }}</h2>
-          <span class="card-subtitle-te">{{ weather.location_te }}</span>
+    <article class="paper-panel weather-panel" aria-label="వాతావరణం • Weather Placeholder">
+      <div class="panel-header" style="margin-bottom: 0.25rem;">
+        <div>
+          <h2 class="panel-title-te">{{ weather.location_te }}</h2>
+          <span class="panel-title-en">{{ weather.location_en }}</span>
         </div>
-        <span class="badge badge-ochre">Placeholder</span>
+        <span class="panel-kicker">వాతావరణం</span>
       </div>
 
       <div class="weather-main">
         <div>
           <div class="weather-temp">{{ weather.temperature }}</div>
-          <div class="weather-condition">{{ weather.condition }}</div>
-          <div class="weather-condition-te">{{ weather.condition_te }}</div>
+          <div class="weather-cond-te">{{ weather.condition_te }}</div>
+          <div class="weather-cond-en">{{ weather.condition_en }}</div>
         </div>
-        <div class="weather-icon-wrap" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="weather-icon" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
           </svg>
@@ -57,87 +57,98 @@
       </div>
 
       <div class="weather-metrics">
-        <div class="weather-metric">
-          <span class="metric-label">Feels Like</span>
+        <div>
+          <span class="metric-label">అనుభూతి • Feels</span>
           <span class="metric-value">{{ weather.feels_like }}</span>
         </div>
-        <div class="weather-metric">
-          <span class="metric-label">Humidity</span>
+        <div>
+          <span class="metric-label">తేమ • Humidity</span>
           <span class="metric-value">{{ weather.humidity }}</span>
         </div>
-        <div class="weather-metric">
-          <span class="metric-label">Breeze</span>
+        <div>
+          <span class="metric-label">గాలి • Breeze</span>
           <span class="metric-value">{{ weather.breeze }}</span>
         </div>
       </div>
     </article>
   </section>
 
-  <!-- 2. Daily Quote -->
-  <section class="card quote-banner" aria-label="Daily Quote">
-    <div class="quote-content">
-      <p class="quote-telugu">“{{ quote.telugu }}”</p>
-      <p class="quote-english">“{{ quote.english }}”</p>
+  <!-- 2. Daily Quote with Restrained Muggu Ornament -->
+  <section class="paper-panel quote-strip" aria-label="నేటి మంచి మాట • Daily Quote">
+    <div class="quote-lead">
+      <svg class="muggu-emblem" width="38" height="38" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 3 L22 13 L33 18 L22 23 L18 33 L14 23 L3 18 L14 13 Z" stroke="#861e18" stroke-width="1.35" />
+        <path d="M8 8 L18 14 L28 8 L22 18 L28 28 L18 22 L8 28 L14 18 Z" stroke="#4b6335" stroke-width="1.1" opacity="0.85" />
+        <circle cx="18" cy="18" r="2.6" fill="#b57c29" />
+        <circle cx="18" cy="7" r="1.4" fill="#861e18" />
+        <circle cx="18" cy="29" r="1.4" fill="#861e18" />
+        <circle cx="7" cy="18" r="1.4" fill="#861e18" />
+        <circle cx="29" cy="18" r="1.4" fill="#861e18" />
+      </svg>
+      <div>
+        <p class="quote-telugu">“{{ quote.telugu }}”</p>
+        <p class="quote-english">“{{ quote.english }}”</p>
+      </div>
     </div>
-    <div class="quote-meta">
-      <span class="badge badge-olive">{{ quote.attribution }}</span>
+
+    <div class="quote-attr">
+      <span class="quote-attr-te">{{ quote.attribution_te }}</span>
+      <span class="quote-attr-en">{{ quote.attribution_en }}</span>
     </div>
   </section>
 
   <!-- 3. Room Status Cards -->
-  <section aria-label="Room Status Overview">
-    <div class="section-heading-row">
-      <h2 class="section-heading">
-        Room Status
-        <span class="section-heading-te">గదుల స్థితి</span>
+  <section aria-label="గదుల స్థితి • Room Status">
+    <div class="section-rule-header">
+      <h2>
+        <span class="section-title-te">గదుల స్థితి</span>
+        <span class="section-title-en">Room Status</span>
       </h2>
-      <span class="badge badge-neutral">ESP32 Ready • Preview</span>
+      <span class="section-note">ESP32 నమూనా • Preview</span>
     </div>
 
     <div class="rooms-grid">
       {% for room in rooms %}
-      <article class="card room-card" data-accent="{{ room.accent }}">
+      <article class="paper-panel room-card" data-accent="{{ room.accent }}">
         <div class="room-top">
           <div>
-            <h3 class="room-name">{{ room.name }}</h3>
-            <span class="room-name-te">{{ room.name_te }}</span>
+            <h3 class="room-name-te">{{ room.name_te }}</h3>
+            <span class="room-name-en">{{ room.name_en }}</span>
           </div>
           <span class="room-temp">{{ room.temp }}</span>
         </div>
 
-        <p class="room-devices">{{ room.devices }}</p>
-
-        <div class="room-footer">
-          <span>{{ room.occupancy }}</span>
-          <span class="badge badge-olive">{{ room.status }}</span>
+        <div>
+          <p class="room-devices-te">{{ room.devices_te }}</p>
+          <p class="room-devices-en">{{ room.devices_en }}</p>
         </div>
+
+        <div class="room-footer">{{ room.status_te }}</div>
       </article>
       {% endfor %}
     </div>
   </section>
 
-  <!-- 4. Main Content Bento: Schedule, Tasks, Groceries & Announcements -->
-  <section class="bento-grid" aria-label="Daily Family Updates">
+  <!-- 4. Household Noticeboard Columns -->
+  <section class="noticeboard-grid" aria-label="దైనందిన విషయాలు • Daily Family Updates">
     <!-- Today's Schedule -->
-    <article class="card col-schedule">
-      <div class="card-header">
-        <div class="card-title-group">
-          <h2 class="card-title">Today's Schedule</h2>
-          <span class="card-subtitle-te">నేటి కార్యక్రమాలు</span>
+    <article class="paper-panel col-schedule">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title-te">నేటి కార్యక్రమాలు</h2>
+          <span class="panel-title-en">Today's Schedule</span>
         </div>
-        <span class="badge badge-terracotta">{{ schedule|length }} Events</span>
+        <span class="panel-kicker">{{ schedule|length }} అంశాలు</span>
       </div>
 
       <div class="schedule-list">
         {% for item in schedule %}
-        <div class="schedule-item">
+        <div class="schedule-row">
           <div class="schedule-time">{{ item.time }}</div>
           <div>
-            <div class="schedule-title">{{ item.title }}</div>
-            <div class="schedule-meta">
-              <span class="telugu-text">{{ item.title_te }}</span>
-              <span>{{ item.person }} • {{ item.tag }}</span>
-            </div>
+            <div class="schedule-title-te">{{ item.title_te }}</div>
+            <div class="schedule-title-en">{{ item.title_en }}</div>
+            <div class="schedule-meta">{{ item.meta_te }} • <span class="en-text">{{ item.meta_en }}</span></div>
           </div>
         </div>
         {% endfor %}
@@ -145,59 +156,56 @@
     </article>
 
     <!-- Household Tasks -->
-    <article class="card col-tasks">
-      <div class="card-header">
-        <div class="card-title-group">
-          <h2 class="card-title">Household Tasks</h2>
-          <span class="card-subtitle-te">ఇంటి పనులు</span>
+    <article class="paper-panel col-tasks">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title-te">ఇంటి పనులు</h2>
+          <span class="panel-title-en">Household Tasks</span>
         </div>
-        <span class="badge badge-olive" id="taskCounter">0/{{ tasks|length }} Done</span>
+        <span class="panel-kicker" id="taskCounter">0/{{ tasks|length }} పూర్తి</span>
       </div>
 
       <div class="task-list">
         {% for task in tasks %}
-        <label class="task-item {% if task.done %}is-done{% endif %}" for="{{ task.id }}">
+        <label class="task-row {% if task.done %}is-done{% endif %}" for="{{ task.id }}">
           <input
             type="checkbox"
             class="task-checkbox js-task-toggle"
             id="{{ task.id }}"
             {% if task.done %}checked{% endif %}
           />
-          <div class="task-body">
-            <div class="task-title">{{ task.title }}</div>
+          <div>
             <div class="task-title-te">{{ task.title_te }}</div>
-            <div class="task-meta">
-              <span class="badge badge-neutral">{{ task.assignee }}</span>
-              <span>{{ task.priority }}</span>
-            </div>
+            <div class="task-title-en">{{ task.title_en }}</div>
+            <div class="task-meta">{{ task.assignee_te }} ({{ task.assignee_en }}) • {{ task.priority_te }}</div>
           </div>
         </label>
         {% endfor %}
       </div>
     </article>
 
-    <!-- Groceries & Family Announcements -->
+    <!-- Grocery Reminders & Family Announcements -->
     <div class="col-side-stack">
-      <article class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <h2 class="card-title">Grocery Reminders</h2>
-            <span class="card-subtitle-te">కిరాణా జాబితా</span>
+      <article class="paper-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title-te">కిరాణా జాబితా</h2>
+            <span class="panel-title-en">Grocery Reminders</span>
           </div>
-          <span class="badge badge-ochre">{{ groceries|length }} Items</span>
+          <span class="panel-kicker">{{ groceries|length }} వస్తువులు</span>
         </div>
 
         <div class="grocery-list">
           {% for item in groceries %}
-          <div class="grocery-item">
+          <div class="grocery-row">
             <div>
-              <div class="grocery-name">{{ item.name }}</div>
               <div class="grocery-name-te">{{ item.name_te }}</div>
+              <div class="grocery-name-en">{{ item.name_en }}</div>
             </div>
             <div class="grocery-right">
               <span class="grocery-qty">{{ item.qty }}</span>
               {% if item.urgent %}
-              <span class="badge badge-terracotta">Today</span>
+              <span class="grocery-urgent">నేడు అవసరం</span>
               {% endif %}
             </div>
           </div>
@@ -205,23 +213,23 @@
         </div>
       </article>
 
-      <article class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <h2 class="card-title">Family Board</h2>
-            <span class="card-subtitle-te">కుటుంబ ప్రకటనలు</span>
+      <article class="paper-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title-te">కుటుంబ ప్రకటనలు</h2>
+            <span class="panel-title-en">Family Noticeboard</span>
           </div>
-          <span class="badge badge-neutral">Notes</span>
+          <span class="panel-kicker">గమనికలు</span>
         </div>
 
         <div class="announcement-list">
           {% for note in announcements %}
-          <div class="announcement-card" data-tone="{{ note.tone }}">
-            <div class="announcement-title">{{ note.title }}</div>
-            <p class="announcement-message">{{ note.message }}</p>
-            <div class="announcement-footer">
-              {{ note.author }} • {{ note.posted }}
-            </div>
+          <div class="notice-slip" data-tone="{{ note.tone }}">
+            <div class="notice-title-te">{{ note.title_te }}</div>
+            <div class="notice-title-en">{{ note.title_en }}</div>
+            <p class="notice-msg-te">{{ note.message_te }}</p>
+            <p class="notice-msg-en">{{ note.message_en }}</p>
+            <div class="notice-footer">{{ note.author }} • {{ note.posted }}</div>
           </div>
           {% endfor %}
         </div>

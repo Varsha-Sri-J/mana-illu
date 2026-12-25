@@ -48,6 +48,9 @@ mana-illu/
     │   └── dashboard/
     │       └── index.html    # Responsive home dashboard
     └── static/
+        ├── images/
+        │   ├── family-logo.jpg              # Local family portrait logo (gitignored)
+        │   └── andhra-verandah-bg.svg       # Nostalgic Andhra verandah & coconut backdrop
         ├── css/
         │   ├── variables.css # Light & dark theme design tokens
         │   ├── base.css      # Layout, sidebar navigation & reusable card/badge styles

@@ -1,72 +1,71 @@
 /* ==========================================================================
    Mana Illu Design Tokens
-   Warm Indian Household Palette (Cream, Earthy Brown, Terracotta, Olive)
+   Inspired by Vintage Telugu Print ("తెలుగు పదాలు") & Traditional Andhra Pandiri
    ========================================================================== */
 
 :root {
-  /* Typography */
-  --font-display: "Lora", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-telugu: "Noto Sans Telugu", "Kohinoor Telugu", sans-serif;
+  /* Display & Newspaper Typography */
+  --font-telugu-display: "Ramaraja", "Suranna", "Noto Serif Telugu", serif;
+  --font-telugu: "Noto Serif Telugu", "Kohinoor Telugu", "Gautami", serif;
+  --font-english: "Source Serif 4", "Libre Baskerville", Georgia, "Times New Roman", serif;
 
-  /* Light Mode — Morning Parchment & Warm Clay */
-  --bg-canvas: #f7f1e8;
-  --bg-surface: #fffdf9;
-  --bg-surface-muted: #efe6d8;
-  --bg-sidebar: #eee5d7;
+  /* Light Mode — Aged Ivory Paper, Sindoor Oxide Red, Pandiri Leaf Green, Teak & Marigold Brass */
+  --bg-overlay: rgba(247, 240, 224, 0.80);
+  --bg-surface: rgba(252, 247, 236, 0.87);
+  --bg-surface-strong: rgba(253, 249, 240, 0.94);
+  --bg-surface-inset: rgba(235, 222, 198, 0.62);
+  --bg-sidebar: rgba(243, 233, 212, 0.89);
 
-  --text-primary: #2e2018;
-  --text-secondary: #634e40;
-  --text-muted: #8b7565;
+  --text-primary: #2d1b10;        /* Deep Teak Ink */
+  --text-secondary: #563c2a;      /* Aged Teak Brown */
+  --text-muted: #755b48;          /* Warm Sepia */
 
-  --accent-terracotta: #b85d43;
-  --accent-terracotta-strong: #9f4b33;
-  --accent-terracotta-soft: rgba(184, 93, 67, 0.12);
+  --accent-oxide: #861e18;        /* Classic Telugu Print Sindoor / Oxide Red */
+  --accent-oxide-soft: rgba(134, 30, 24, 0.10);
 
-  --accent-olive: #5b6b46;
-  --accent-olive-soft: rgba(91, 107, 70, 0.13);
+  --accent-coconut: #4b6335;      /* Woven Coconut / Banana-Leaf Pandiri Green */
+  --accent-coconut-soft: rgba(75, 99, 53, 0.12);
 
-  --accent-ochre: #b78338;
-  --accent-ochre-soft: rgba(183, 131, 56, 0.14);
+  --accent-brass: #b57c29;        /* Marigold & Antique Brass */
+  --accent-brass-soft: rgba(181, 124, 41, 0.13);
 
-  --border-subtle: rgba(62, 44, 35, 0.11);
-  --border-strong: rgba(62, 44, 35, 0.2);
-  --shadow-card: 0 4px 20px rgba(62, 44, 35, 0.05);
-  --shadow-elevated: 0 12px 32px rgba(46, 32, 24, 0.12);
+  --teak-frame: #492a17;          /* Vintage Teak Frame */
+  --border-rule: rgba(58, 36, 22, 0.25);
+  --border-hairline: rgba(58, 36, 22, 0.14);
+  --shadow-paper: 0 2px 10px rgba(45, 27, 16, 0.06);
+  --shadow-frame: 0 4px 12px rgba(45, 27, 16, 0.20);
 
   /* Layout & Spacing */
-  --sidebar-width: 272px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-pill: 999px;
-
+  --sidebar-width: 296px;
+  --radius-sharp: 4px;
+  --radius-card: 6px;
   --transition-fast: 180ms ease;
 }
 
 [data-theme="dark"] {
-  /* Dark Mode — Cozy Evening Lamp & Dark Teak */
-  --bg-canvas: #191411;
-  --bg-surface: #231c18;
-  --bg-surface-muted: #2d241f;
-  --bg-sidebar: #1f1814;
+  /* Dark Mode — Evening Verandah Lamp, Dark Teak & Warm Newsprint Ink */
+  --bg-overlay: rgba(23, 16, 12, 0.86);
+  --bg-surface: rgba(35, 25, 19, 0.86);
+  --bg-surface-strong: rgba(41, 30, 23, 0.93);
+  --bg-surface-inset: rgba(52, 37, 28, 0.72);
+  --bg-sidebar: rgba(28, 20, 15, 0.90);
 
-  --text-primary: #f4ede3;
-  --text-secondary: #cbbba9;
-  --text-muted: #9a8979;
+  --text-primary: #f3e9d6;
+  --text-secondary: #d5c4aa;
+  --text-muted: #ae9a82;
 
-  --accent-terracotta: #dc8267;
-  --accent-terracotta-strong: #e8957c;
-  --accent-terracotta-soft: rgba(220, 130, 103, 0.16);
+  --accent-oxide: #e07664;        /* Softened Evening Kumkuma */
+  --accent-oxide-soft: rgba(224, 118, 100, 0.16);
 
-  --accent-olive: #8fa671;
-  --accent-olive-soft: rgba(143, 166, 113, 0.16);
+  --accent-coconut: #8ea972;      /* Evening Coconut Leaf Green */
+  --accent-coconut-soft: rgba(142, 169, 114, 0.16);
 
-  --accent-ochre: #d8a958;
-  --accent-ochre-soft: rgba(216, 169, 88, 0.16);
+  --accent-brass: #dbab53;        /* Warm Lamp Brass */
+  --accent-brass-soft: rgba(219, 171, 83, 0.16);
 
-  --border-subtle: rgba(244, 237, 227, 0.1);
-  --border-strong: rgba(244, 237, 227, 0.2);
-  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.28);
-  --shadow-elevated: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --teak-frame: #6b452a;
+  --border-rule: rgba(235, 218, 190, 0.24);
+  --border-hairline: rgba(235, 218, 190, 0.13);
+  --shadow-paper: 0 3px 14px rgba(0, 0, 0, 0.28);
+  --shadow-frame: 0 4px 14px rgba(0, 0, 0, 0.45);
 }

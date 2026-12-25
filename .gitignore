@@ -44,3 +44,13 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Private family photographs & personal media
+app/static/images/family-logo.*
+app/static/images/family-photo*
+app/static/images/private/
+app/static/images/*.jpg
+app/static/images/*.jpeg
+app/static/images/*.png
+app/static/images/*.webp
+app/static/images/*.heic
