@@ -1,37 +1,35 @@
 /* ==========================================================================
-   Mana Illu Persistent Family Task Manager (Dashboard & /tasks Page)
+   Mana Illu Simple Household Noticeboard Tasks (Dashboard & /tasks)
    ========================================================================== */
 
 (function () {
-  const PROFILE_KEY = "mana-illu-active-member";
   const taskApp = document.querySelector("[data-task-app]");
   if (!taskApp) return;
 
   let tasksState = Array.isArray(window.MANA_ILLU_TASKS)
     ? window.MANA_ILLU_TASKS.slice()
     : [];
+  let pendingDeleteId = null;
 
   const taskListEl = taskApp.querySelector(".js-task-list");
   const counterEl = document.getElementById("taskCounter");
   const pendingSummaryEl = document.getElementById("taskSummaryPending");
   const completedSummaryEl = document.getElementById("taskSummaryCompleted");
 
-  const filterMemberEl = taskApp.querySelector(".js-filter-member");
-  const filterStatusEl = taskApp.querySelector(".js-filter-status");
-  const filterTypeEl = taskApp.querySelector(".js-filter-type");
-
   const createForm = taskApp.querySelector(".js-task-create-form");
   const createErrorEl = taskApp.querySelector(".js-create-error");
-  const quickAddForm = document.getElementById("dashboardQuickAdd");
-
-  const activeProfileSelect = taskApp.querySelector(".js-active-profile");
-  const createdByInput = taskApp.querySelector(".js-created-by-input");
 
   const editModal = document.getElementById("taskEditModal");
   const editForm = document.getElementById("taskEditForm");
   const editErrorEl = document.getElementById("editFormError");
   const closeEditBtn = document.getElementById("closeEditModalBtn");
   const cancelEditBtn = document.getElementById("cancelEditModalBtn");
+
+  const deleteModal = document.getElementById("taskDeleteModal");
+  const deletePreviewEl = document.getElementById("deleteTaskPreview");
+  const closeDeleteBtn = document.getElementById("closeDeleteModalBtn");
+  const cancelDeleteBtn = document.getElementById("cancelDeleteModalBtn");
+  const confirmDeleteBtn = document.getElementById("confirmDeleteModalBtn");
 
   const toastEl = document.getElementById("appToast");
   let toastTimer = null;
@@ -46,61 +44,13 @@
     }, 2600);
   }
 
-  function syncActiveProfile() {
-    if (!activeProfileSelect) return;
-    try {
-      const saved = localStorage.getItem(PROFILE_KEY);
-      if (saved && activeProfileSelect.querySelector('option[value="' + saved + '"]')) {
-        activeProfileSelect.value = saved;
-      }
-    } catch (err) {
-      // Ignore storage errors
-    }
-    if (createdByInput) {
-      createdByInput.value = activeProfileSelect.value;
-    }
-  }
-
-  if (activeProfileSelect) {
-    syncActiveProfile();
-    activeProfileSelect.addEventListener("change", function () {
-      try {
-        localStorage.setItem(PROFILE_KEY, activeProfileSelect.value);
-      } catch (err) {
-        // Ignore storage errors
-      }
-      if (createdByInput) {
-        createdByInput.value = activeProfileSelect.value;
-      }
+  function closeAllTaskMenus(exceptMenu) {
+    document.querySelectorAll(".js-task-menu-dropdown").forEach(function (menu) {
+      if (menu === exceptMenu) return;
+      menu.hidden = true;
+      const trigger = menu.parentElement && menu.parentElement.querySelector(".js-task-menu-btn");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
     });
-  }
-
-  // Toggle compact quick-add form on the dashboard
-  document.querySelectorAll(".js-toggle-quick-add").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (!quickAddForm) return;
-      const shouldShow = quickAddForm.hasAttribute("hidden");
-      if (shouldShow) {
-        quickAddForm.removeAttribute("hidden");
-        const titleInput = quickAddForm.querySelector('input[name="title"]');
-        if (titleInput) titleInput.focus();
-      } else {
-        quickAddForm.setAttribute("hidden", "");
-      }
-      document.querySelectorAll(".js-toggle-quick-add").forEach(function (toggleBtn) {
-        toggleBtn.setAttribute("aria-expanded", String(shouldShow));
-      });
-    });
-  });
-
-  function priorityLabel(priority) {
-    if (priority === "high") return "అధిక • High";
-    if (priority === "low") return "సాధారణ • Low";
-    return "మధ్యస్థ • Medium";
-  }
-
-  function typeLabel(taskType) {
-    return taskType === "personal" ? "వ్యక్తిగత • Personal" : "ఉమ్మడి • Shared";
   }
 
   function updateCounters() {
@@ -110,14 +60,33 @@
     const pending = tasksState.length - completed;
 
     if (counterEl) {
-      counterEl.textContent = completed + "/" + tasksState.length + " పూర్తి";
+      counterEl.textContent =
+        completed + "/" + tasksState.length + " పూర్తయింది — Completed";
     }
     if (pendingSummaryEl) {
-      pendingSummaryEl.textContent = "బాకీ పనులు: " + pending;
+      pendingSummaryEl.textContent = "ఇంకా పూర్తి కాలేదు — Pending: " + pending;
     }
     if (completedSummaryEl) {
-      completedSummaryEl.textContent = "పూర్తయినవి: " + completed;
+      completedSummaryEl.textContent = "పూర్తయింది — Completed: " + completed;
     }
+  }
+
+  function createThreeDotIcon() {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", "18");
+    svg.setAttribute("height", "18");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    [5, 12, 19].forEach(function (cy) {
+      const circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", "12");
+      circle.setAttribute("cy", String(cy));
+      circle.setAttribute("r", "2");
+      svg.appendChild(circle);
+    });
+    return svg;
   }
 
   function buildTaskRow(task) {
@@ -142,81 +111,49 @@
     const content = document.createElement("div");
     content.className = "task-content";
 
-    const titleLine = document.createElement("div");
-    titleLine.className = "task-title-line";
     const titleSpan = document.createElement("span");
     titleSpan.className = "task-title-te";
     titleSpan.textContent = task.title;
-    titleLine.appendChild(titleSpan);
-    content.appendChild(titleLine);
+    content.appendChild(titleSpan);
 
-    if (task.description) {
-      const desc = document.createElement("p");
-      desc.className = "task-desc";
-      desc.textContent = task.description;
-      content.appendChild(desc);
-    }
+    const menuWrap = document.createElement("div");
+    menuWrap.className = "task-menu";
 
-    const metaLine = document.createElement("div");
-    metaLine.className = "task-meta-line";
+    const menuBtn = document.createElement("button");
+    menuBtn.type = "button";
+    menuBtn.className = "task-menu-trigger js-task-menu-btn";
+    menuBtn.setAttribute("aria-haspopup", "true");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "మరిన్ని చర్యలు — Actions for " + task.title);
+    menuBtn.appendChild(createThreeDotIcon());
 
-    const memberTag = document.createElement("span");
-    memberTag.className = "task-member-tag";
-    if (task.assignee_name) {
-      const dot = document.createElement("span");
-      dot.className = "member-dot";
-      dot.style.backgroundColor = task.assignee_color || "#861e18";
-      memberTag.appendChild(dot);
-      memberTag.appendChild(
-        document.createTextNode(" " + task.assignee_name_te + " (" + task.assignee_name + ")")
-      );
-    } else {
-      memberTag.textContent = "అందరూ (Unassigned)";
-    }
-    metaLine.appendChild(memberTag);
-
-    const typeTag = document.createElement("span");
-    typeTag.className = "task-type-tag";
-    typeTag.textContent = typeLabel(task.task_type);
-    metaLine.appendChild(typeTag);
-
-    const priorityTag = document.createElement("span");
-    priorityTag.className = "task-priority-tag priority-" + task.priority;
-    priorityTag.textContent = priorityLabel(task.priority);
-    metaLine.appendChild(priorityTag);
-
-    if (task.due_date) {
-      const dueTag = document.createElement("span");
-      dueTag.className = "task-due-tag";
-      dueTag.textContent = "తేదీ: " + task.due_date;
-      metaLine.appendChild(dueTag);
-    }
-
-    content.appendChild(metaLine);
-
-    const actions = document.createElement("div");
-    actions.className = "task-actions";
+    const dropdown = document.createElement("div");
+    dropdown.className = "task-menu-dropdown js-task-menu-dropdown";
+    dropdown.setAttribute("role", "menu");
+    dropdown.hidden = true;
 
     const editBtn = document.createElement("button");
     editBtn.type = "button";
-    editBtn.className = "task-action-btn js-task-edit";
+    editBtn.setAttribute("role", "menuitem");
+    editBtn.className = "task-menu-item js-task-edit";
     editBtn.dataset.taskId = String(task.id);
-    editBtn.textContent = "సవరించు";
-    editBtn.setAttribute("aria-label", "Edit " + task.title);
+    editBtn.textContent = "సవరించు — Edit";
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
-    delBtn.className = "task-action-btn is-danger js-task-delete";
+    delBtn.setAttribute("role", "menuitem");
+    delBtn.className = "task-menu-item is-danger js-task-delete";
     delBtn.dataset.taskId = String(task.id);
-    delBtn.textContent = "తొలగించు";
-    delBtn.setAttribute("aria-label", "Delete " + task.title);
+    delBtn.textContent = "తొలగించు — Delete";
 
-    actions.appendChild(editBtn);
-    actions.appendChild(delBtn);
+    dropdown.appendChild(editBtn);
+    dropdown.appendChild(delBtn);
+    menuWrap.appendChild(menuBtn);
+    menuWrap.appendChild(dropdown);
 
     row.appendChild(checkWrap);
     row.appendChild(content);
-    row.appendChild(actions);
+    row.appendChild(menuWrap);
     return row;
   }
 
@@ -227,7 +164,7 @@
     if (tasksState.length === 0) {
       const empty = document.createElement("p");
       empty.className = "task-empty-state";
-      empty.textContent = "ప్రస్తుతం ఈ విభాగంలో పనులు లేవు • No tasks found.";
+      empty.textContent = "ప్రస్తుతం పనులు లేవు — No tasks yet.";
       taskListEl.appendChild(empty);
     } else {
       tasksState.forEach(function (task) {
@@ -237,41 +174,19 @@
     updateCounters();
   }
 
-  async function fetchFilteredTasks() {
-    const params = new URLSearchParams();
-    if (filterMemberEl && filterMemberEl.value !== "all") {
-      params.set("assigned_to", filterMemberEl.value);
-    }
-    if (filterStatusEl && filterStatusEl.value !== "all") {
-      params.set("status", filterStatusEl.value);
-    }
-    if (filterTypeEl && filterTypeEl.value !== "all") {
-      params.set("task_type", filterTypeEl.value);
-    }
-
-    const query = params.toString();
-    const url = "/api/tasks" + (query ? "?" + query : "");
-    const res = await fetch(url, {
+  async function refreshTasks() {
+    const res = await fetch("/api/tasks", {
       headers: { Accept: "application/json" },
     });
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.error || "Could not load tasks.");
+      throw new Error(data.error || "పనులు లోడ్ కాలేదు — Could not load tasks.");
     }
     tasksState = data.tasks || [];
     renderTasks();
   }
 
-  [filterMemberEl, filterStatusEl, filterTypeEl].forEach(function (selectEl) {
-    if (!selectEl) return;
-    selectEl.addEventListener("change", function () {
-      fetchFilteredTasks().catch(function (err) {
-        showToast(err.message);
-      });
-    });
-  });
-
-  // Create task via async fetch
+  // One-field quick-add submission
   if (createForm) {
     createForm.addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -281,22 +196,12 @@
       }
 
       const formData = new FormData(createForm);
-      const payload = {
-        title: (formData.get("title") || "").toString().trim(),
-        description: (formData.get("description") || "").toString().trim(),
-        assigned_to: formData.get("assigned_to") || null,
-        created_by:
-          (activeProfileSelect && activeProfileSelect.value) ||
-          formData.get("created_by") ||
-          null,
-        task_type: formData.get("task_type") || "shared",
-        priority: formData.get("priority") || "medium",
-        due_date: formData.get("due_date") || null,
-      };
+      const title = (formData.get("title") || "").toString().trim();
 
-      if (!payload.title) {
+      if (!title) {
         if (createErrorEl) {
-          createErrorEl.textContent = "దయచేసి పని పేరు రాయండి • Task title is required.";
+          createErrorEl.textContent =
+            "దయచేసి పని వివరాలు రాయండి — Task description cannot be empty.";
           createErrorEl.hidden = false;
         }
         return;
@@ -310,20 +215,16 @@
             Accept: "application/json",
             "X-Requested-With": "XMLHttpRequest",
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ title: title }),
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || "Could not create task.");
+          throw new Error(data.error || "పని చేర్చలేకపోయాము — Could not add task.");
         }
 
         createForm.reset();
-        syncActiveProfile();
-        if (quickAddForm) {
-          quickAddForm.setAttribute("hidden", "");
-        }
-        await fetchFilteredTasks();
-        showToast("కొత్త పని చేర్చబడింది • Task added.");
+        await refreshTasks();
+        showToast("కొత్త పని చేర్చబడింది — Task added.");
       } catch (err) {
         if (createErrorEl) {
           createErrorEl.textContent = err.message;
@@ -338,12 +239,6 @@
     if (!editModal || !editForm) return;
     document.getElementById("editTaskId").value = task.id;
     document.getElementById("editTaskTitle").value = task.title || "";
-    document.getElementById("editTaskDescription").value = task.description || "";
-    document.getElementById("editTaskAssignee").value = task.assigned_to ? String(task.assigned_to) : "";
-    document.getElementById("editTaskType").value = task.task_type || "shared";
-    document.getElementById("editTaskPriority").value = task.priority || "medium";
-    document.getElementById("editTaskDueDate").value = task.due_date || "";
-    document.getElementById("editTaskStatus").value = task.status || "pending";
 
     if (editErrorEl) {
       editErrorEl.hidden = true;
@@ -377,19 +272,12 @@
       }
 
       const taskId = document.getElementById("editTaskId").value;
-      const payload = {
-        title: document.getElementById("editTaskTitle").value.trim(),
-        description: document.getElementById("editTaskDescription").value.trim(),
-        assigned_to: document.getElementById("editTaskAssignee").value || null,
-        task_type: document.getElementById("editTaskType").value,
-        priority: document.getElementById("editTaskPriority").value,
-        due_date: document.getElementById("editTaskDueDate").value || null,
-        status: document.getElementById("editTaskStatus").value,
-      };
+      const title = document.getElementById("editTaskTitle").value.trim();
 
-      if (!payload.title) {
+      if (!title) {
         if (editErrorEl) {
-          editErrorEl.textContent = "పని పేరు ఖాళీగా ఉండకూడదు • Title cannot be empty.";
+          editErrorEl.textContent =
+            "దయచేసి పని వివరాలు రాయండి — Task description cannot be empty.";
           editErrorEl.hidden = false;
         }
         return;
@@ -402,15 +290,15 @@
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ title: title }),
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || "Failed to update task.");
+          throw new Error(data.error || "మార్పులు సేవ్ కాలేదు — Failed to update task.");
         }
         closeEditModal();
-        await fetchFilteredTasks();
-        showToast("మార్పులు సేవ్ చేయబడ్డాయి • Task updated.");
+        await refreshTasks();
+        showToast("మార్పులు సేవ్ చేయబడ్డాయి — Task updated.");
       } catch (err) {
         if (editErrorEl) {
           editErrorEl.textContent = err.message;
@@ -420,7 +308,70 @@
     });
   }
 
-  // Event delegation for toggle, edit, and delete inside task list
+  // Delete confirmation modal helpers
+  function openDeleteModal(task) {
+    if (!deleteModal) return;
+    pendingDeleteId = task.id;
+    if (deletePreviewEl) {
+      deletePreviewEl.textContent = task.title;
+    }
+    deleteModal.hidden = false;
+    deleteModal.setAttribute("aria-hidden", "false");
+    if (confirmDeleteBtn) confirmDeleteBtn.focus();
+  }
+
+  function closeDeleteModal() {
+    if (!deleteModal) return;
+    pendingDeleteId = null;
+    deleteModal.hidden = true;
+    deleteModal.setAttribute("aria-hidden", "true");
+  }
+
+  if (closeDeleteBtn) closeDeleteBtn.addEventListener("click", closeDeleteModal);
+  if (cancelDeleteBtn) cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+  if (deleteModal) {
+    deleteModal.addEventListener("click", function (event) {
+      if (event.target === deleteModal) closeDeleteModal();
+    });
+  }
+
+  if (confirmDeleteBtn) {
+    confirmDeleteBtn.addEventListener("click", async function () {
+      if (!pendingDeleteId) return;
+      const targetId = pendingDeleteId;
+      try {
+        const res = await fetch("/tasks/" + targetId, {
+          method: "DELETE",
+          headers: { Accept: "application/json" },
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "పని తొలగించలేకపోయాము — Could not delete task.");
+        }
+        closeDeleteModal();
+        await refreshTasks();
+        showToast("పని తొలగించబడింది — Task deleted.");
+      } catch (err) {
+        closeDeleteModal();
+        showToast(err.message);
+      }
+    });
+  }
+
+  // Close menus on outside click or Escape
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".task-menu")) {
+      closeAllTaskMenus(null);
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeAllTaskMenus(null);
+    }
+  });
+
+  // Event delegation for checkbox toggle, three-dot menu, edit, and delete
   if (taskListEl) {
     taskListEl.addEventListener("change", async function (event) {
       const checkbox = event.target.closest(".js-task-toggle");
@@ -434,18 +385,37 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || "Could not update status.");
+          throw new Error(data.error || "స్థితి మార్చలేకపోయాము — Could not update status.");
         }
-        await fetchFilteredTasks();
+        await refreshTasks();
+        const isDone = data.task && data.task.status === "completed";
+        showToast(
+          isDone
+            ? "పని పూర్తయింది — Task marked as completed."
+            : "పని మళ్ళీ ప్రారంభించబడింది — Task marked as pending."
+        );
       } catch (err) {
         checkbox.checked = !checkbox.checked;
         showToast(err.message);
       }
     });
 
-    taskListEl.addEventListener("click", async function (event) {
+    taskListEl.addEventListener("click", function (event) {
+      const menuBtn = event.target.closest(".js-task-menu-btn");
+      if (menuBtn) {
+        event.stopPropagation();
+        const dropdown = menuBtn.parentElement.querySelector(".js-task-menu-dropdown");
+        if (!dropdown) return;
+        const willOpen = dropdown.hidden;
+        closeAllTaskMenus(willOpen ? dropdown : null);
+        dropdown.hidden = !willOpen;
+        menuBtn.setAttribute("aria-expanded", String(willOpen));
+        return;
+      }
+
       const editBtn = event.target.closest(".js-task-edit");
       if (editBtn) {
+        closeAllTaskMenus(null);
         const taskId = Number(editBtn.dataset.taskId);
         const task = tasksState.find(function (item) {
           return item.id === taskId;
@@ -456,21 +426,12 @@
 
       const deleteBtn = event.target.closest(".js-task-delete");
       if (deleteBtn) {
-        const taskId = deleteBtn.dataset.taskId;
-        try {
-          const res = await fetch("/tasks/" + taskId, {
-            method: "DELETE",
-            headers: { Accept: "application/json" },
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            throw new Error(data.error || "Could not delete task.");
-          }
-          await fetchFilteredTasks();
-          showToast("పని తొలగించబడింది • Task removed.");
-        } catch (err) {
-          showToast(err.message);
-        }
+        closeAllTaskMenus(null);
+        const taskId = Number(deleteBtn.dataset.taskId);
+        const task = tasksState.find(function (item) {
+          return item.id === taskId;
+        });
+        if (task) openDeleteModal(task);
       }
     });
   }

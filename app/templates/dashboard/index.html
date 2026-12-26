@@ -15,7 +15,7 @@
       <div class="toranam-rule" aria-hidden="true"></div>
       <div class="masthead-dateline">
         <span class="masthead-edition">మన ఇల్లు — గృహ సమాచార పత్రిక</span>
-        <span class="en-text">Home Noticeboard • Living Room Display</span>
+        <span class="en-text">Mana Illu — Home Noticeboard • Living Room Display</span>
       </div>
 
       <div class="masthead-body">
@@ -40,7 +40,7 @@
           <h2 class="panel-title-te">{{ weather.location_te }}</h2>
           <span class="panel-title-en">{{ weather.location_en }}</span>
         </div>
-        <span class="panel-kicker">వాతావరణం</span>
+        <span class="panel-kicker">వాతావరణం — Weather</span>
       </div>
 
       <div class="weather-main">
@@ -98,39 +98,7 @@
     </div>
   </section>
 
-  <!-- 3. Room Status Cards -->
-  <section aria-label="గదుల స్థితి • Room Status">
-    <div class="section-rule-header">
-      <h2>
-        <span class="section-title-te">గదుల స్థితి</span>
-        <span class="section-title-en">Room Status</span>
-      </h2>
-      <span class="section-note">ESP32 నమూనా • Preview</span>
-    </div>
-
-    <div class="rooms-grid">
-      {% for room in rooms %}
-      <article class="paper-panel room-card" data-accent="{{ room.accent }}">
-        <div class="room-top">
-          <div>
-            <h3 class="room-name-te">{{ room.name_te }}</h3>
-            <span class="room-name-en">{{ room.name_en }}</span>
-          </div>
-          <span class="room-temp">{{ room.temp }}</span>
-        </div>
-
-        <div>
-          <p class="room-devices-te">{{ room.devices_te }}</p>
-          <p class="room-devices-en">{{ room.devices_en }}</p>
-        </div>
-
-        <div class="room-footer">{{ room.status_te }}</div>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
-
-  <!-- 4. Household Noticeboard Columns -->
+  <!-- 3. Household Noticeboard Columns -->
   <section class="noticeboard-grid" aria-label="దైనందిన విషయాలు • Daily Family Updates">
     <!-- Today's Schedule -->
     <article class="paper-panel col-schedule">
@@ -139,7 +107,7 @@
           <h2 class="panel-title-te">నేటి కార్యక్రమాలు</h2>
           <span class="panel-title-en">Today's Schedule</span>
         </div>
-        <span class="panel-kicker">{{ schedule|length }} అంశాలు</span>
+        <span class="panel-kicker">{{ schedule|length }} అంశాలు — Events</span>
       </div>
 
       <div class="schedule-list">
@@ -156,7 +124,7 @@
       </div>
     </article>
 
-    <!-- Household Tasks (Database-Backed) -->
+    <!-- Household Tasks (Simple Noticeboard List) -->
     <article class="paper-panel col-tasks" data-task-app>
       <div class="panel-header">
         <div>
@@ -164,108 +132,33 @@
           <span class="panel-title-en">Household Tasks</span>
         </div>
         <div class="task-panel-header-actions">
-          <span class="panel-kicker" id="taskCounter">{{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}/{{ tasks|length }} పూర్తి</span>
-          <button type="button" class="btn-inline-toggle js-toggle-quick-add" aria-expanded="false" aria-controls="dashboardQuickAdd">
-            + కొత్త పని
+          <span class="panel-kicker" id="taskCounter">{{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}/{{ tasks|length }} పూర్తయింది — Completed</span>
+          <a href="{{ url_for('tasks.index') }}" class="panel-more-link">అన్నీ చూడండి — All →</a>
+        </div>
+      </div>
+
+      <form
+        action="{{ url_for('tasks.create') }}"
+        method="post"
+        id="dashboardQuickAdd"
+        class="quick-add-form js-task-create-form"
+      >
+        <div class="quick-add-bar">
+          <input
+            type="text"
+            id="dashTaskTitle"
+            name="title"
+            maxlength="200"
+            placeholder="ఏమి చేయాలి? — What needs to be done?"
+            aria-label="ఏమి చేయాలి? — What needs to be done?"
+            required
+          />
+          <button type="submit" class="btn-primary quick-add-submit">
+            + కొత్త పని — Add Task
           </button>
-          <a href="{{ url_for('tasks.index') }}" class="panel-more-link">అన్నీ →</a>
         </div>
-      </div>
-
-      <!-- Compact Profile & Filter Bar -->
-      <div class="dashboard-task-controls">
-        <div class="dashboard-filter-row">
-          <select class="compact-select js-filter-member" aria-label="Filter by family member">
-            <option value="all">సభ్యులు: అందరూ</option>
-            {% for member in family_members %}
-            <option value="{{ member.id }}">{{ member.name_te }} ({{ member.name }})</option>
-            {% endfor %}
-          </select>
-
-          <select class="compact-select js-filter-status" aria-label="Filter by task status">
-            <option value="all">స్థితి: అన్నీ</option>
-            <option value="pending">బాకీ • Pending</option>
-            <option value="completed">పూర్తి • Completed</option>
-          </select>
-
-          <select class="compact-select js-active-profile" aria-label="Active family profile">
-            {% for member in family_members %}
-            <option value="{{ member.id }}">నేను: {{ member.name_te }}</option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <!-- Collapsible Compact Task Creation Form -->
-        <form
-          action="{{ url_for('tasks.create') }}"
-          method="post"
-          id="dashboardQuickAdd"
-          class="quick-add-form js-task-create-form"
-          hidden
-        >
-          <div class="form-field">
-            <label for="dashTaskTitle">కొత్త పని • Task Title *</label>
-            <input
-              type="text"
-              id="dashTaskTitle"
-              name="title"
-              maxlength="200"
-              placeholder="ఉదా: సాయంత్రం పాలు తీసుకురావడం"
-              required
-            />
-          </div>
-
-          <div class="quick-add-row">
-            <div class="form-field">
-              <label for="dashTaskAssignee">ఎవరికి • Assign</label>
-              <select id="dashTaskAssignee" name="assigned_to">
-                <option value="">అందరూ</option>
-                {% for member in family_members %}
-                <option value="{{ member.id }}">{{ member.name_te }} ({{ member.name }})</option>
-                {% endfor %}
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label for="dashTaskType">రకం • Type</label>
-              <select id="dashTaskType" name="task_type">
-                <option value="shared">ఉమ్మడి • Shared</option>
-                <option value="personal">వ్యక్తిగత • Personal</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label for="dashTaskPriority">ప్రాధాన్యత</label>
-              <select id="dashTaskPriority" name="priority">
-                <option value="medium">మధ్యస్థ</option>
-                <option value="high">అధిక</option>
-                <option value="low">సాధారణ</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="quick-add-row">
-            <div class="form-field">
-              <label for="dashTaskDue">తేదీ • Due</label>
-              <input type="date" id="dashTaskDue" name="due_date" />
-            </div>
-            <div class="form-field">
-              <label for="dashTaskDesc">గమనిక • Note</label>
-              <input type="text" id="dashTaskDesc" name="description" placeholder="ఐచ్ఛికం • Optional" />
-            </div>
-          </div>
-
-          <input type="hidden" name="created_by" class="js-created-by-input" value="{{ family_members[0].id if family_members else '' }}" />
-
-          <div class="form-actions">
-            <p class="form-error js-create-error" role="alert" hidden></p>
-            <div class="form-btn-group">
-              <button type="button" class="btn-secondary js-toggle-quick-add">రద్దు</button>
-              <button type="submit" class="btn-primary">చేర్చు • Add</button>
-            </div>
-          </div>
-        </form>
-      </div>
+        <p class="form-error js-create-error" role="alert" hidden></p>
+      </form>
 
       <div class="task-list js-task-list">
         {% if tasks %}
@@ -273,72 +166,43 @@
             {% include "partials/_task_row.html" %}
           {% endfor %}
         {% else %}
-          <p class="task-empty-state">ప్రస్తుతం పనులు లేవు • No tasks yet.</p>
+          <p class="task-empty-state">ప్రస్తుతం పనులు లేవు — No tasks yet.</p>
         {% endif %}
       </div>
     </article>
 
-    <!-- Grocery Reminders & Family Announcements -->
-    <div class="col-side-stack">
-      <article class="paper-panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title-te">కిరాణా జాబితా</h2>
-            <span class="panel-title-en">Grocery Reminders</span>
-          </div>
-          <span class="panel-kicker">{{ groceries|length }} వస్తువులు</span>
+    <!-- Family Announcements Noticeboard -->
+    <article class="paper-panel col-notices">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title-te">కుటుంబ ప్రకటనలు</h2>
+          <span class="panel-title-en">Family Noticeboard</span>
         </div>
+        <span class="panel-kicker">గమనికలు — Notes</span>
+      </div>
 
-        <div class="grocery-list">
-          {% for item in groceries %}
-          <div class="grocery-row">
-            <div>
-              <div class="grocery-name-te">{{ item.name_te }}</div>
-              <div class="grocery-name-en">{{ item.name_en }}</div>
-            </div>
-            <div class="grocery-right">
-              <span class="grocery-qty">{{ item.qty }}</span>
-              {% if item.urgent %}
-              <span class="grocery-urgent">నేడు అవసరం</span>
-              {% endif %}
-            </div>
-          </div>
-          {% endfor %}
+      <div class="announcement-list">
+        {% for note in announcements %}
+        <div class="notice-slip" data-tone="{{ note.tone }}">
+          <div class="notice-title-te">{{ note.title_te }}</div>
+          <div class="notice-title-en">{{ note.title_en }}</div>
+          <p class="notice-msg-te">{{ note.message_te }}</p>
+          <p class="notice-msg-en">{{ note.message_en }}</p>
+          <div class="notice-footer">{{ note.author }} • {{ note.posted }}</div>
         </div>
-      </article>
-
-      <article class="paper-panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title-te">కుటుంబ ప్రకటనలు</h2>
-            <span class="panel-title-en">Family Noticeboard</span>
-          </div>
-          <span class="panel-kicker">గమనికలు</span>
-        </div>
-
-        <div class="announcement-list">
-          {% for note in announcements %}
-          <div class="notice-slip" data-tone="{{ note.tone }}">
-            <div class="notice-title-te">{{ note.title_te }}</div>
-            <div class="notice-title-en">{{ note.title_en }}</div>
-            <p class="notice-msg-te">{{ note.message_te }}</p>
-            <p class="notice-msg-en">{{ note.message_en }}</p>
-            <div class="notice-footer">{{ note.author }} • {{ note.posted }}</div>
-          </div>
-          {% endfor %}
-        </div>
-      </article>
-    </div>
+        {% endfor %}
+      </div>
+    </article>
   </section>
 </div>
 
 {% include "partials/_task_edit_modal.html" %}
+{% include "partials/_task_delete_modal.html" %}
 {% endblock %}
 
 {% block extra_js %}
 <script>
   window.MANA_ILLU_TASKS = {{ tasks|tojson }};
-  window.MANA_ILLU_FAMILY = {{ family_members|tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script src="{{ url_for('static', filename='js/tasks.js') }}"></script>

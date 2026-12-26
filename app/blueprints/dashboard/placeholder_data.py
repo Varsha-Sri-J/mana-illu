@@ -91,38 +91,6 @@ def get_dashboard_context() -> dict:
                 "meta_en": "Everyone",
             },
         ],
-        "groceries": [
-            {
-                "name_te": "తాజా కరివేపాకు & కొత్తిమీర",
-                "name_en": "Fresh Curry Leaves & Coriander",
-                "qty": "2 కట్టలు",
-                "urgent": True,
-            },
-            {
-                "name_te": "పాలు & గడ్డ పెరుగు",
-                "name_en": "Farm Milk & Curd",
-                "qty": "2 L + 500 g",
-                "urgent": True,
-            },
-            {
-                "name_te": "కందిపప్పు",
-                "name_en": "Toor Dal",
-                "qty": "2 kg",
-                "urgent": False,
-            },
-            {
-                "name_te": "ఆవు నెయ్యి",
-                "name_en": "Cow Ghee",
-                "qty": "500 ml",
-                "urgent": False,
-            },
-            {
-                "name_te": "యాలక్కాయ అరటిపండ్లు",
-                "name_en": "Yelakki Bananas",
-                "qty": "1 డజను",
-                "urgent": False,
-            },
-        ],
         "announcements": [
             {
                 "title_te": "ఆదివారం కుటుంబ విందు",
@@ -141,44 +109,6 @@ def get_dashboard_context() -> dict:
                 "author": "నాన్న • Nanna",
                 "posted": "నిన్న • Yesterday",
                 "tone": "coconut",
-            },
-        ],
-        "rooms": [
-            {
-                "name_te": "హాల్ / వరండా",
-                "name_en": "Living Room",
-                "status_te": "క్రియాశీలం",
-                "temp": "25°C",
-                "devices_te": "ఫ్యాన్: 2వ వేగం • దీపం వెలుగుతోంది",
-                "devices_en": "Fan Level 2 • Warm Lamp On",
-                "accent": "oxide",
-            },
-            {
-                "name_te": "వంటగది",
-                "name_en": "Kitchen",
-                "status_te": "నిశ్శబ్దం",
-                "temp": "27°C",
-                "devices_te": "ఎగ్జాస్ట్ ఆఫ్ • ఫిల్టర్ సిద్ధం",
-                "devices_en": "Exhaust Off • Water Filter Ready",
-                "accent": "coconut",
-            },
-            {
-                "name_te": "పడకగది",
-                "name_en": "Master Bedroom",
-                "status_te": "పొదుపు",
-                "temp": "24°C",
-                "devices_te": "ఏసీ ఆఫ్ • కిటికీ తెరిచి ఉంది",
-                "devices_en": "AC Off • Natural Breeze",
-                "accent": "teak",
-            },
-            {
-                "name_te": "పూజ గది",
-                "name_en": "Puja Room",
-                "status_te": "ప్రశాంతం",
-                "temp": "24°C",
-                "devices_te": "నిత్య దీపం • స్వచ్ఛమైన గాలి",
-                "devices_en": "Diya Lit • Peaceful",
-                "accent": "brass",
             },
         ],
     }

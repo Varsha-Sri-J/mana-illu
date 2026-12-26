@@ -1,0 +1,21 @@
+{# Shared bilingual confirmation modal before deleting a task #}
+<div class="task-modal-backdrop" id="taskDeleteModal" hidden aria-hidden="true">
+  <div class="paper-panel task-modal-dialog task-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title-te" id="deleteModalTitle">పనిని తొలగించాలా?</h3>
+        <span class="panel-title-en">Confirm Task Deletion</span>
+      </div>
+      <button type="button" class="task-action-btn" id="closeDeleteModalBtn">మూసివేయి — Close</button>
+    </div>
+
+    <p class="confirm-prompt-te">ఈ పనిని జాబితా నుండి శాశ్వతంగా తొలగించాలనుకుంటున్నారా?</p>
+    <p class="confirm-prompt-en">Are you sure you want to remove this task?</p>
+    <p class="confirm-task-preview" id="deleteTaskPreview"></p>
+
+    <div class="form-btn-group">
+      <button type="button" class="btn-secondary" id="cancelDeleteModalBtn">రద్దు చేయి — Cancel</button>
+      <button type="button" class="btn-primary btn-danger" id="confirmDeleteModalBtn">తొలగించు — Delete</button>
+    </div>
+  </div>
+</div>

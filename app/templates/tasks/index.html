@@ -1,179 +1,81 @@
 {% extends "base.html" %}
 
-{% block title %}ఇంటి పనులు • Tasks — {{ app_name_telugu }}{% endblock %}
+{% block title %}ఇంటి పనులు — Family Tasks • {{ app_name_telugu }}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}" />
 {% endblock %}
 
 {% block content %}
-<div class="tasks-page-stack" data-task-app data-default-filter-status="{{ filters.status }}" data-default-filter-member="{{ filters.assigned_to }}" data-default-filter-type="{{ filters.task_type }}">
-  <!-- Editorial Page Header & Family Profile Selector -->
+<div class="tasks-page-stack" data-task-app>
+  <!-- Editorial Noticeboard Header -->
   <section class="paper-panel tasks-page-header">
     <div class="tasks-header-main">
       <div>
-        <h1 class="tasks-page-title">ఇంటి పనులు &amp; బాధ్యతలు</h1>
-        <p class="panel-title-en">Mana Illu Family Task Noticeboard • Shared &amp; Personal Chores</p>
+        <h1 class="tasks-page-title">ఇంటి పనులు</h1>
+        <p class="panel-title-en">Mana Illu Household Noticeboard — Family Tasks</p>
       </div>
-
-      <div class="profile-selector-box">
-        <label for="activeProfileSelect" class="profile-label">
-          ప్రస్తుత సభ్యుడు • Active Profile
-        </label>
-        <select id="activeProfileSelect" class="profile-select js-active-profile">
-          {% for member in family_members %}
-          <option value="{{ member.id }}">{{ member.name_te }} ({{ member.name }} — {{ member.role }})</option>
-          {% endfor %}
-        </select>
-      </div>
+      <a href="{{ url_for('dashboard.index') }}" class="summary-link">← ముఖ్యాంశాలకు తిరిగి వెళ్ళండి — Back to Dashboard</a>
     </div>
 
     <div class="tasks-summary-strip">
-      <span class="summary-item" id="taskSummaryPending">బాకీ పనులు: {{ tasks|selectattr('status', 'equalto', 'pending')|list|length }}</span>
+      <span class="summary-item" id="taskSummaryPending">
+        ఇంకా పూర్తి కాలేదు — Pending: {{ tasks|selectattr('status', 'equalto', 'pending')|list|length }}
+      </span>
       <span class="summary-sep">•</span>
-      <span class="summary-item" id="taskSummaryCompleted">పూర్తయినవి: {{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}</span>
-      <span class="summary-sep">•</span>
-      <a href="{{ url_for('dashboard.index') }}" class="summary-link">← ముఖ్యాంశాలకు తిరిగి వెళ్ళండి (Dashboard)</a>
+      <span class="summary-item" id="taskSummaryCompleted">
+        పూర్తయింది — Completed: {{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}
+      </span>
     </div>
   </section>
 
-  <section class="tasks-page-grid">
-    <!-- Left Column: Add New Task Form -->
-    <article class="paper-panel tasks-create-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title-te">కొత్త పని చేర్చండి</h2>
-          <span class="panel-title-en">Add a Family or Personal Task</span>
-        </div>
-        <span class="panel-kicker">నమోదు</span>
+  <!-- Simple One-Line Add Form & Clean Task List -->
+  <section class="paper-panel tasks-board-panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title-te">పనుల పట్టిక</h2>
+        <span class="panel-title-en">Household Task List</span>
       </div>
+      <span class="panel-kicker" id="taskCounter">{{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}/{{ tasks|length }} పూర్తయింది — Completed</span>
+    </div>
 
-      <form action="{{ url_for('tasks.create') }}" method="post" class="task-form-grid js-task-create-form">
-        <div class="form-field form-span-full">
-          <label for="newTaskTitle">పని పేరు • Task Title *</label>
-          <input
-            type="text"
-            id="newTaskTitle"
-            name="title"
-            maxlength="200"
-            placeholder="ఉదా: పాలు తీసుకురావడం • Bring fresh milk"
-            required
-          />
-        </div>
-
-        <div class="form-field form-span-full">
-          <label for="newTaskDescription">వివరాలు • Notes (Optional)</label>
-          <textarea
-            id="newTaskDescription"
-            name="description"
-            rows="2"
-            placeholder="అదనపు సూచనలు... • Any extra details"
-          ></textarea>
-        </div>
-
-        <div class="form-field">
-          <label for="newTaskAssignee">ఎవరికి • Assign To</label>
-          <select id="newTaskAssignee" name="assigned_to">
-            <option value="">అందరూ / Unassigned</option>
-            {% for member in family_members %}
-            <option value="{{ member.id }}">{{ member.name_te }} ({{ member.name }})</option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label for="newTaskType">రకం • Task Type</label>
-          <select id="newTaskType" name="task_type">
-            <option value="shared">ఉమ్మడి • Shared</option>
-            <option value="personal">వ్యక్తిగత • Personal</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label for="newTaskPriority">ప్రాధాన్యత • Priority</label>
-          <select id="newTaskPriority" name="priority">
-            <option value="medium">మధ్యస్థ • Medium</option>
-            <option value="high">అధిక • High</option>
-            <option value="low">సాధారణ • Low</option>
-          </select>
-        </div>
-
-        <div class="form-field">
-          <label for="newTaskDueDate">గడువు తేదీ • Due Date</label>
-          <input type="date" id="newTaskDueDate" name="due_date" />
-        </div>
-
-        <input type="hidden" name="created_by" class="js-created-by-input" value="{{ family_members[0].id if family_members else '' }}" />
-
-        <div class="form-actions form-span-full">
-          <p class="form-error js-create-error" role="alert" hidden></p>
-          <button type="submit" class="btn-primary">+ పనిని చేర్చు • Add Task</button>
-        </div>
-      </form>
-    </article>
-
-    <!-- Right Column: Filters & Persistent Task Noticeboard -->
-    <article class="paper-panel tasks-board-panel">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title-te">పనుల పట్టిక</h2>
-          <span class="panel-title-en">Household &amp; Personal Tasks</span>
-        </div>
-        <span class="panel-kicker" id="taskCounter">{{ tasks|selectattr('status', 'equalto', 'completed')|list|length }}/{{ tasks|length }} పూర్తి</span>
+    <form action="{{ url_for('tasks.create') }}" method="post" class="quick-add-form js-task-create-form">
+      <div class="quick-add-bar">
+        <input
+          type="text"
+          id="newTaskTitle"
+          name="title"
+          maxlength="200"
+          placeholder="ఏమి చేయాలి? — What needs to be done?"
+          aria-label="ఏమి చేయాలి? — What needs to be done?"
+          required
+        />
+        <button type="submit" class="btn-primary quick-add-submit">
+          + కొత్త పని — Add Task
+        </button>
       </div>
+      <p class="form-error js-create-error" role="alert" hidden></p>
+    </form>
 
-      <div class="task-filter-bar" aria-label="Task Filters">
-        <div class="filter-group">
-          <label for="filterMember">సభ్యుడు • Member</label>
-          <select id="filterMember" class="js-filter-member">
-            <option value="all" {% if filters.assigned_to == 'all' %}selected{% endif %}>అందరూ • All</option>
-            {% for member in family_members %}
-            <option value="{{ member.id }}" {% if filters.assigned_to == member.id|string %}selected{% endif %}>
-              {{ member.name_te }} ({{ member.name }})
-            </option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="filterStatus">స్థితి • Status</label>
-          <select id="filterStatus" class="js-filter-status">
-            <option value="all" {% if filters.status == 'all' %}selected{% endif %}>అన్నీ • All</option>
-            <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>బాకీ • Pending</option>
-            <option value="completed" {% if filters.status == 'completed' %}selected{% endif %}>పూర్తి • Completed</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="filterType">రకం • Type</label>
-          <select id="filterType" class="js-filter-type">
-            <option value="all" {% if filters.task_type == 'all' %}selected{% endif %}>అన్నీ • All</option>
-            <option value="shared" {% if filters.task_type == 'shared' %}selected{% endif %}>ఉమ్మడి • Shared</option>
-            <option value="personal" {% if filters.task_type == 'personal' %}selected{% endif %}>వ్యక్తిగత • Personal</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="task-list js-task-list">
-        {% if tasks %}
-          {% for task in tasks %}
-            {% include "partials/_task_row.html" %}
-          {% endfor %}
-        {% else %}
-          <p class="task-empty-state">ప్రస్తుతం ఈ విభాగంలో పనులు లేవు • No tasks match these filters.</p>
-        {% endif %}
-      </div>
-    </article>
+    <div class="task-list js-task-list">
+      {% if tasks %}
+        {% for task in tasks %}
+          {% include "partials/_task_row.html" %}
+        {% endfor %}
+      {% else %}
+        <p class="task-empty-state">ప్రస్తుతం పనులు లేవు — No tasks yet.</p>
+      {% endif %}
+    </div>
   </section>
 </div>
 
 {% include "partials/_task_edit_modal.html" %}
+{% include "partials/_task_delete_modal.html" %}
 {% endblock %}
 
 {% block extra_js %}
 <script>
   window.MANA_ILLU_TASKS = {{ tasks|tojson }};
-  window.MANA_ILLU_FAMILY = {{ family_members|tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
 {% endblock %}

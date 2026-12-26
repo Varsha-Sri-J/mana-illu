@@ -1,10 +1,8 @@
-{# Reusable task row partial rendered on initial server load #}
+{# Clean, flexible noticeboard task row with three-dot action menu #}
 <div
   class="task-row {% if task.status == 'completed' %}is-done{% endif %}"
   data-task-id="{{ task.id }}"
   data-status="{{ task.status }}"
-  data-assigned-to="{{ task.assigned_to or '' }}"
-  data-task-type="{{ task.task_type }}"
 >
   <label class="task-check-wrap" for="task-check-{{ task.id }}">
     <input
@@ -18,56 +16,41 @@
   </label>
 
   <div class="task-content">
-    <div class="task-title-line">
-      <span class="task-title-te">{{ task.title }}</span>
-    </div>
-
-    {% if task.description %}
-    <p class="task-desc">{{ task.description }}</p>
-    {% endif %}
-
-    <div class="task-meta-line">
-      {% if task.assignee_name %}
-      <span class="task-member-tag">
-        <span class="member-dot" style="background-color: {{ task.assignee_color or '#861e18' }};"></span>
-        {{ task.assignee_name_te }} ({{ task.assignee_name }})
-      </span>
-      {% else %}
-      <span class="task-member-tag">అందరూ (Unassigned)</span>
-      {% endif %}
-
-      <span class="task-type-tag">
-        {% if task.task_type == 'personal' %}వ్యక్తిగత • Personal{% else %}ఉమ్మడి • Shared{% endif %}
-      </span>
-
-      <span class="task-priority-tag priority-{{ task.priority }}">
-        {% if task.priority == 'high' %}అధిక • High{% elif task.priority == 'low' %}సాధారణ • Low{% else %}మధ్యస్థ • Medium{% endif %}
-      </span>
-
-      {% if task.due_date %}
-      <span class="task-due-tag">తేదీ: {{ task.due_date }}</span>
-      {% endif %}
-    </div>
+    <span class="task-title-te">{{ task.title }}</span>
   </div>
 
-  <div class="task-actions">
+  <div class="task-menu">
     <button
       type="button"
-      class="task-action-btn js-task-edit"
-      data-task-id="{{ task.id }}"
-      title="సవరించు • Edit"
-      aria-label="Edit {{ task.title }}"
+      class="task-menu-trigger js-task-menu-btn"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-label="మరిన్ని చర్యలు — Actions for {{ task.title }}"
     >
-      సవరించు
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="5" r="2" />
+        <circle cx="12" cy="12" r="2" />
+        <circle cx="12" cy="19" r="2" />
+      </svg>
     </button>
-    <button
-      type="button"
-      class="task-action-btn is-danger js-task-delete"
-      data-task-id="{{ task.id }}"
-      title="తొలగించు • Delete"
-      aria-label="Delete {{ task.title }}"
-    >
-      తొలగించు
-    </button>
+
+    <div class="task-menu-dropdown js-task-menu-dropdown" role="menu" hidden>
+      <button
+        type="button"
+        role="menuitem"
+        class="task-menu-item js-task-edit"
+        data-task-id="{{ task.id }}"
+      >
+        సవరించు — Edit
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        class="task-menu-item is-danger js-task-delete"
+        data-task-id="{{ task.id }}"
+      >
+        తొలగించు — Delete
+      </button>
+    </div>
   </div>
 </div>

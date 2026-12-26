@@ -72,10 +72,12 @@ def _parse_optional_member_id(raw_value: Any, field_name: str) -> int | None:
     try:
         member_id = int(raw_value)
     except (TypeError, ValueError) as exc:
-        raise ValidationError(f"Invalid {field_name} ID.") from exc
+        raise ValidationError(f"చెల్లని {field_name} ఐడి — Invalid {field_name} ID.") from exc
 
     if member_id <= 0 or not member_exists(member_id):
-        raise ValidationError(f"Selected {field_name.replace('_', ' ')} does not exist.")
+        raise ValidationError(
+            "ఎంచుకున్న కుటుంబ సభ్యుడు కనుగొనబడలేదు — Selected family member does not exist."
+        )
     return member_id
 
 
@@ -89,46 +91,69 @@ def _parse_optional_due_date(raw_value: Any) -> str | None:
     try:
         datetime.strptime(value, "%Y-%m-%d")
     except ValueError as exc:
-        raise ValidationError("Due date must be in YYYY-MM-DD format.") from exc
+        raise ValidationError(
+            "తేదీ YYYY-MM-DD ఆకృతిలో ఉండాలి — Due date must be in YYYY-MM-DD format."
+        ) from exc
     return value
+
+
+def preserve_custom_task_text(raw_text: str) -> str:
+    """Preserve user-entered Telugu, English, or mixed text as-is.
+
+    Future automatic translation hooks can enrich display variants here without
+    altering the user's original stored input.
+    """
+    return raw_text.strip()
 
 
 def validate_task_payload(data: dict[str, Any], *, partial: bool = False) -> dict[str, Any]:
     """Validate and normalize incoming task creation or update fields."""
     if not isinstance(data, dict):
-        raise ValidationError("Invalid request payload.")
+        raise ValidationError("చెల్లని అభ్యర్థన — Invalid request payload.")
 
     cleaned: dict[str, Any] = {}
 
     if not partial or "title" in data:
         raw_title = data.get("title")
-        title = str(raw_title).strip() if raw_title is not None else ""
+        title = preserve_custom_task_text(str(raw_title)) if raw_title is not None else ""
         if not title:
-            raise ValidationError("Task title cannot be empty.")
+            raise ValidationError(
+                "దయచేసి పని వివరాలు రాయండి — Task description cannot be empty."
+            )
         if len(title) > 200:
-            raise ValidationError("Task title must be 200 characters or fewer.")
+            raise ValidationError(
+                "పని వివరాలు 200 అక్షరాలకు మించకూడదు — Task description must be 200 characters or fewer."
+            )
         cleaned["title"] = title
 
     if not partial or "description" in data:
         raw_desc = data.get("description")
-        cleaned["description"] = str(raw_desc).strip() if raw_desc is not None else ""
+        cleaned["description"] = (
+            preserve_custom_task_text(str(raw_desc)) if raw_desc is not None else ""
+        )
 
     if not partial or "task_type" in data:
         task_type = str(data.get("task_type") or "shared").strip().lower()
         if task_type not in VALID_TASK_TYPES:
-            raise ValidationError("Task type must be 'shared' or 'personal'.")
+            raise ValidationError(
+                "పని రకం 'shared' లేదా 'personal' అయి ఉండాలి — Task type must be 'shared' or 'personal'."
+            )
         cleaned["task_type"] = task_type
 
     if not partial or "priority" in data:
         priority = str(data.get("priority") or "medium").strip().lower()
         if priority not in VALID_PRIORITIES:
-            raise ValidationError("Priority must be 'low', 'medium', or 'high'.")
+            raise ValidationError(
+                "ప్రాధాన్యత 'low', 'medium', లేదా 'high' అయి ఉండాలి — Priority must be 'low', 'medium', or 'high'."
+            )
         cleaned["priority"] = priority
 
     if "status" in data:
         status = str(data.get("status") or "").strip().lower()
         if status not in VALID_STATUSES:
-            raise ValidationError("Status must be 'pending' or 'completed'.")
+            raise ValidationError(
+                "స్థితి 'pending' లేదా 'completed' అయి ఉండాలి — Status must be 'pending' or 'completed'."
+            )
         cleaned["status"] = status
     elif not partial:
         cleaned["status"] = "pending"
@@ -162,14 +187,14 @@ def list_tasks(
     if status not in (None, "", "all"):
         normalized_status = str(status).strip().lower()
         if normalized_status not in VALID_STATUSES:
-            raise ValidationError("Invalid status filter.")
+            raise ValidationError("చెల్లని స్థితి వడపోత — Invalid status filter.")
         clauses.append("t.status = ?")
         params.append(normalized_status)
 
     if task_type not in (None, "", "all"):
         normalized_type = str(task_type).strip().lower()
         if normalized_type not in VALID_TASK_TYPES:
-            raise ValidationError("Invalid task type filter.")
+            raise ValidationError("చెల్లని పని రకం వడపోత — Invalid task type filter.")
         clauses.append("t.task_type = ?")
         params.append(normalized_type)
 
@@ -180,7 +205,9 @@ def list_tasks(
             try:
                 member_id = int(assigned_to)
             except (TypeError, ValueError) as exc:
-                raise ValidationError("Invalid family member filter.") from exc
+                raise ValidationError(
+                    "చెల్లని కుటుంబ సభ్యుని వడపోత — Invalid family member filter."
+                ) from exc
             clauses.append("t.assigned_to = ?")
             params.append(member_id)
 
@@ -198,7 +225,7 @@ def list_tasks(
             t.id DESC
     """
     rows = get_db().execute(f"{_TASK_SELECT_SQL} {where_sql} {order_sql}", params).fetchall()
-    return [dict(row) for row in rows]
+    return [_enrich_task(row) for row in rows]
 
 
 def get_task(task_id: int) -> dict[str, Any] | None:
@@ -208,7 +235,19 @@ def get_task(task_id: int) -> dict[str, Any] | None:
         .execute(f"{_TASK_SELECT_SQL} WHERE t.id = ?", (task_id,))
         .fetchone()
     )
-    return row_to_dict(row)
+    task = row_to_dict(row)
+    if task is not None:
+        task["original_title"] = task["title"]
+        task["translation_ready"] = True
+    return task
+
+
+def _enrich_task(row: Any) -> dict[str, Any]:
+    """Attach non-breaking translation-ready metadata to a task row dictionary."""
+    item = dict(row)
+    item["original_title"] = item["title"]
+    item["translation_ready"] = True
+    return item
 
 
 def create_task(data: dict[str, Any]) -> dict[str, Any]:

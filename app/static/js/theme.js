@@ -25,7 +25,10 @@
       // Ignore storage errors in private browsing
     }
     if (themeLabel) {
-      themeLabel.textContent = theme === "dark" ? "Evening Teak" : "Aged Ivory";
+      themeLabel.textContent =
+        theme === "dark"
+          ? "సాయంత్రం రంగు • Evening Teak"
+          : "పగటి రంగు • Aged Ivory";
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
@@ -82,8 +85,8 @@
 
   document.querySelectorAll(".js-coming-soon").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      const feature = btn.getAttribute("data-feature") || "ఈ విభాగం";
-      showToast(feature + " — రాబోయే దశలో చేర్చబడుతుంది.");
+      const feature = btn.getAttribute("data-feature") || "ఈ విభాగం — This module";
+      showToast(feature + " — రాబోయే దశలో చేర్చబడుతుంది • Coming soon.");
       setMenuOpen(false);
     });
   });

@@ -1,4 +1,4 @@
-"""Automated test suite for Phase 2: SQLite database and family task manager."""
+"""Automated test suite for Phase 2: SQLite database and simplified family task noticeboard."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from app import create_app
 
 
 class Phase2TaskManagerTests(unittest.TestCase):
-    """Verify database initialization, task CRUD, filters, validation, and persistence."""
+    """Verify database initialization, simplified UI, CRUD, and persistence."""
 
     def setUp(self) -> None:
         self._tmp_dir = tempfile.TemporaryDirectory()
@@ -28,12 +28,11 @@ class Phase2TaskManagerTests(unittest.TestCase):
 
         res = self.client.get("/api/family")
         self.assertEqual(res.status_code, 200)
-        data = res.get_json()
-        members = data["family_members"]
+        members = res.get_json()["family_members"]
         self.assertEqual(len(members), 4)
         self.assertEqual([m["name"] for m in members], ["Amma", "Nanna", "Akka", "Thammudu"])
 
-    def test_dashboard_and_tasks_pages_render_successfully(self) -> None:
+    def test_dashboard_and_tasks_pages_use_simplified_noticeboard_ui(self) -> None:
         for path in [
             "/",
             "/tasks",
@@ -45,59 +44,94 @@ class Phase2TaskManagerTests(unittest.TestCase):
                 self.assertEqual(res.status_code, 200, f"Expected 200 for {path}")
 
         dash_html = self.client.get("/").get_data(as_text=True)
-        self.assertIn("ఇంటి పనులు", dash_html)
-        self.assertIn("గదుల స్థితి", dash_html)
+        self.assertIn("నేటి మంచి మాట", dash_html)
         self.assertIn("నేటి కార్యక్రమాలు", dash_html)
+        self.assertIn("ఇంటి పనులు", dash_html)
+        self.assertIn("కుటుంబ ప్రకటనలు", dash_html)
+        self.assertIn("col-schedule", dash_html)
+        self.assertIn("col-tasks", dash_html)
+        self.assertIn("col-notices", dash_html)
+        # Sidebar Groceries link preserved, Grocery Reminders dashboard panel removed
+        self.assertIn("కిరాణా జాబితా", dash_html)
+        self.assertNotIn("Grocery Reminders", dash_html)
+        self.assertNotIn("grocery-list", dash_html)
+        self.assertNotIn("grocery-row", dash_html)
+        self.assertNotIn("ESP32 నమూనా", dash_html)
+        self.assertNotIn("rooms-grid", dash_html)
+        self.assertNotIn("room-card", dash_html)
+        self.assertNotIn("Master Bedroom", dash_html)
+        self.assertNotIn("Puja Room", dash_html)
 
-    def test_create_assign_shared_and_personal_tasks_and_persist_after_restart(self) -> None:
-        # 1. Create a shared task assigned to member 2 (Nanna)
-        res_shared = self.client.post(
-            "/tasks",
-            json={
-                "title": "Buy fresh curry leaves from market",
-                "description": "Two bunches before 6 PM",
-                "assigned_to": 2,
-                "created_by": 1,
-                "task_type": "shared",
-                "priority": "high",
-                "due_date": "2026-12-27",
-            },
-        )
-        self.assertEqual(res_shared.status_code, 201)
-        shared_task = res_shared.get_json()["task"]
-        self.assertEqual(shared_task["task_type"], "shared")
-        self.assertEqual(shared_task["assignee_name"], "Nanna")
-        self.assertEqual(shared_task["status"], "pending")
+        for page_path in ["/", "/tasks"]:
+            html = self.client.get(page_path).get_data(as_text=True)
+            self.assertIn("ఏమి చేయాలి? — What needs to be done?", html)
+            self.assertIn("+ కొత్త పని — Add Task", html)
+            self.assertIn("js-task-menu-btn", html)
+            self.assertIn("js-task-menu-dropdown", html)
+            self.assertIn("సవరించు — Edit", html)
+            self.assertIn("తొలగించు — Delete", html)
+            self.assertIn("పనిని తొలగించాలా?", html)
 
-        # 2. Create a personal task assigned to member 3 (Akka)
-        res_personal = self.client.post(
-            "/tasks",
-            json={
-                "title": "Organize bookshelf",
-                "assigned_to": 3,
-                "created_by": 3,
-                "task_type": "personal",
-                "priority": "low",
-            },
-        )
-        self.assertEqual(res_personal.status_code, 201)
-        personal_task = res_personal.get_json()["task"]
-        self.assertEqual(personal_task["task_type"], "personal")
-        self.assertEqual(personal_task["assignee_name"], "Akka")
+        with self.client.get("/static/css/tasks.css") as css_res:
+            css_text = css_res.get_data(as_text=True)
+            self.assertIn("min-width: 0;", css_text)
+            self.assertIn("word-break: normal;", css_text)
+            self.assertIn("overflow-wrap: break-word;", css_text)
+            self.assertNotIn("line-through", css_text)
 
-        # 3. Verify task appears on rendered dashboard
-        dash_html = self.client.get("/").get_data(as_text=True)
-        self.assertIn("Buy fresh curry leaves from market", dash_html)
-        self.assertIn("Organize bookshelf", dash_html)
+            # Removed complicated controls must not appear on the visible UI
+            self.assertNotIn("మరిన్ని ఎంపికలు", html)
+            self.assertNotIn("More Options", html)
+            self.assertNotIn("js-filter-member", html)
+            self.assertNotIn("js-filter-status", html)
+            self.assertNotIn("js-filter-type", html)
+            self.assertNotIn("js-active-profile", html)
+            self.assertNotIn('name="assigned_to"', html)
+            self.assertNotIn('name="priority"', html)
+            self.assertNotIn('name="due_date"', html)
+            self.assertNotIn('name="task_type"', html)
+            self.assertNotIn("ఉమ్మడి — Shared", html)
+            self.assertNotIn("వ్యక్తిగత — Personal", html)
 
-        # 4. Complete the shared task and verify completion persists across app restart
-        toggle_res = self.client.patch(f"/tasks/{shared_task['id']}/toggle")
+    def test_title_only_task_creation_uses_silent_defaults_and_persists(self) -> None:
+        # 1. Create a task with ONLY its title
+        res_en = self.client.post("/tasks", json={"title": "Get me some water."})
+        self.assertEqual(res_en.status_code, 201)
+        task_en = res_en.get_json()["task"]
+        self.assertEqual(task_en["title"], "Get me some water.")
+        self.assertEqual(task_en["original_title"], "Get me some water.")
+        self.assertIsNone(task_en["assigned_to"])
+        self.assertEqual(task_en["task_type"], "shared")
+        self.assertEqual(task_en["priority"], "medium")
+        self.assertEqual(task_en["status"], "pending")
+        self.assertIsNone(task_en["due_date"])
+        self.assertEqual(task_en["description"], "")
+
+        # 2. Create short & long Telugu, English, and mixed tasks with ONLY title
+        sample_titles = [
+            "సాయంత్రం దీపం వెలిగించండి",
+            "Pick up fresh coriander, curry leaves, and bananas from the evening market before dinner.",
+            "వరండా మరియు తులసి కోట దగ్గర మొక్కలకు నీరు పోసి దీపం వెలిగించి ప్రసాదం సిద్ధం చేయండి.",
+            "రాగి బిందె నింపడం — Refill the copper water pot and check the RO filter before bedtime.",
+        ]
+        for title in sample_titles:
+            res = self.client.post("/tasks", json={"title": title})
+            self.assertEqual(res.status_code, 201)
+            self.assertEqual(res.get_json()["task"]["title"], title)
+
+        # 3. Verify all short & long descriptions appear intact on / and /tasks
+        for path in ["/", "/tasks"]:
+            html = self.client.get(path).get_data(as_text=True)
+            self.assertIn("Get me some water.", html)
+            for title in sample_titles:
+                self.assertIn(title, html)
+
+        # 4. Complete a task and verify completion persists across app restart
+        toggle_res = self.client.patch(f"/tasks/{task_en['id']}/toggle")
         self.assertEqual(toggle_res.status_code, 200)
-        toggled = toggle_res.get_json()["task"]
-        self.assertEqual(toggled["status"], "completed")
-        self.assertIsNotNone(toggled["completed_at"])
+        self.assertEqual(toggle_res.get_json()["task"]["status"], "completed")
+        self.assertIsNotNone(toggle_res.get_json()["task"]["completed_at"])
 
-        # Simulate restarting Flask with a fresh app instance pointing to the same SQLite DB
         restarted_app = create_app("development", test_config={"DATABASE_PATH": self.db_path})
         restarted_app.config["TESTING"] = True
         restarted_client = restarted_app.test_client()
@@ -105,84 +139,42 @@ class Phase2TaskManagerTests(unittest.TestCase):
         api_res = restarted_client.get("/api/tasks")
         self.assertEqual(api_res.status_code, 200)
         tasks_by_id = {t["id"]: t for t in api_res.get_json()["tasks"]}
-        self.assertIn(shared_task["id"], tasks_by_id)
-        self.assertEqual(tasks_by_id[shared_task["id"]]["status"], "completed")
-        self.assertEqual(tasks_by_id[personal_task["id"]]["task_type"], "personal")
+        self.assertIn(task_en["id"], tasks_by_id)
+        self.assertEqual(tasks_by_id[task_en["id"]]["status"], "completed")
 
-        # 5. Reopen the completed task back to pending
-        reopen_res = restarted_client.patch(f"/tasks/{shared_task['id']}/toggle")
+        # 5. Reopen task back to pending
+        reopen_res = restarted_client.patch(f"/tasks/{task_en['id']}/toggle")
         self.assertEqual(reopen_res.status_code, 200)
-        reopened = reopen_res.get_json()["task"]
-        self.assertEqual(reopened["status"], "pending")
-        self.assertIsNone(reopened["completed_at"])
+        self.assertEqual(reopen_res.get_json()["task"]["status"], "pending")
+        self.assertIsNone(reopen_res.get_json()["task"]["completed_at"])
 
-    def test_edit_delete_and_filter_tasks(self) -> None:
-        create_res = self.client.post(
-            "/tasks",
-            json={
-                "title": "Clean verandah lamp",
-                "assigned_to": 4,
-                "task_type": "shared",
-                "priority": "low",
-            },
-        )
+    def test_edit_and_delete_task_preserve_backend_integrity(self) -> None:
+        create_res = self.client.post("/tasks", json={"title": "Clean verandah lamp"})
         task_id = create_res.get_json()["task"]["id"]
 
-        # Edit title, priority, assignee, and task_type
         edit_res = self.client.put(
             f"/tasks/{task_id}",
-            json={
-                "title": "Clean brass verandah lamp",
-                "assigned_to": 1,
-                "task_type": "personal",
-                "priority": "high",
-                "due_date": "2026-12-28",
-            },
+            json={"title": "Clean brass verandah lamp"},
         )
         self.assertEqual(edit_res.status_code, 200)
         edited = edit_res.get_json()["task"]
         self.assertEqual(edited["title"], "Clean brass verandah lamp")
-        self.assertEqual(edited["assignee_name"], "Amma")
-        self.assertEqual(edited["task_type"], "personal")
-        self.assertEqual(edited["priority"], "high")
+        self.assertEqual(edited["task_type"], "shared")
+        self.assertEqual(edited["priority"], "medium")
 
-        # Filter by family member and type
-        filtered = self.client.get("/api/tasks?assigned_to=1&task_type=personal&status=pending")
-        self.assertEqual(filtered.status_code, 200)
-        titles = [t["title"] for t in filtered.get_json()["tasks"]]
-        self.assertIn("Clean brass verandah lamp", titles)
-
-        # Delete the task
         del_res = self.client.delete(f"/tasks/{task_id}")
         self.assertEqual(del_res.status_code, 200)
         self.assertEqual(del_res.get_json()["deleted_id"], task_id)
 
-        # Verify deletion
         after_del = self.client.get("/api/tasks").get_json()["tasks"]
         self.assertFalse(any(t["id"] == task_id for t in after_del))
 
     def test_validation_and_invalid_ids_handled_safely(self) -> None:
-        # Empty and whitespace-only titles rejected
         for bad_title in ["", "   ", None]:
             res = self.client.post("/tasks", json={"title": bad_title})
             self.assertEqual(res.status_code, 400)
             self.assertIn("error", res.get_json())
 
-        # Invalid family member ID rejected
-        bad_member = self.client.post(
-            "/tasks",
-            json={"title": "Valid title", "assigned_to": 9999},
-        )
-        self.assertEqual(bad_member.status_code, 400)
-
-        # Invalid due date rejected
-        bad_date = self.client.post(
-            "/tasks",
-            json={"title": "Valid title", "due_date": "26-12-2026"},
-        )
-        self.assertEqual(bad_date.status_code, 400)
-
-        # Non-existent numeric and non-numeric task IDs return 404 JSON
         for method, path in [
             ("PUT", "/tasks/999999"),
             ("DELETE", "/tasks/999999"),
@@ -193,11 +185,7 @@ class Phase2TaskManagerTests(unittest.TestCase):
             self.assertEqual(res.status_code, 404)
             self.assertIn("error", res.get_json())
 
-        # Form POST creation also works cleanly
-        form_res = self.client.post(
-            "/tasks",
-            data={"title": "Form submitted task", "task_type": "shared", "priority": "medium"},
-        )
+        form_res = self.client.post("/tasks", data={"title": "Form submitted task"})
         self.assertEqual(form_res.status_code, 302)
 
 

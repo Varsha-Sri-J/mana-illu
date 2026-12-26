@@ -93,7 +93,7 @@ def edit(task_id: int):
         return jsonify({"error": str(exc)}), 400
 
     if updated is None:
-        return jsonify({"error": "Task not found."}), 404
+        return jsonify({"error": "పని కనుగొనబడలేదు — Task not found."}), 404
     return jsonify({"task": updated}), 200
 
 
@@ -102,7 +102,7 @@ def remove(task_id: int):
     """Delete a task permanently."""
     deleted = delete_task(task_id)
     if not deleted:
-        return jsonify({"error": "Task not found."}), 404
+        return jsonify({"error": "పని కనుగొనబడలేదు — Task not found."}), 404
     return jsonify({"deleted_id": task_id}), 200
 
 
@@ -111,7 +111,7 @@ def toggle(task_id: int):
     """Toggle a task between pending and completed states."""
     updated = toggle_task(task_id)
     if updated is None:
-        return jsonify({"error": "Task not found."}), 404
+        return jsonify({"error": "పని కనుగొనబడలేదు — Task not found."}), 404
     return jsonify({"task": updated}), 200
 
 

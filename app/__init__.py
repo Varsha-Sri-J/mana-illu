@@ -41,7 +41,7 @@ def create_app(config_name: str = "development", test_config: dict | None = None
             or request.method in {"PUT", "PATCH", "DELETE"}
             or request.is_json
         ):
-            return jsonify({"error": "Resource not found."}), 404
+            return jsonify({"error": "సమాచారం కనుగొనబడలేదు — Resource not found."}), 404
         return error
 
     @app.context_processor
