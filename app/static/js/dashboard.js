@@ -1,6 +1,5 @@
 /* ==========================================================================
-   Mana Illu Dashboard Interactions
-   Live clock, Telugu-primary time greeting & household task checklist
+   Mana Illu Dashboard Clock & Telugu Greeting
    ========================================================================== */
 
 (function () {
@@ -88,28 +87,4 @@
 
   updateClockAndGreeting();
   window.setInterval(updateClockAndGreeting, 15000);
-
-  // Interactive Phase 1 household task checklist counter
-  const taskCounterEl = document.getElementById("taskCounter");
-  const taskCheckboxes = Array.from(document.querySelectorAll(".js-task-toggle"));
-
-  function updateTaskSummary() {
-    if (!taskCounterEl) return;
-    const completed = taskCheckboxes.filter(function (box) {
-      return box.checked;
-    }).length;
-    taskCounterEl.textContent = completed + "/" + taskCheckboxes.length + " పూర్తి";
-  }
-
-  taskCheckboxes.forEach(function (checkbox) {
-    checkbox.addEventListener("change", function () {
-      const parentRow = checkbox.closest(".task-row");
-      if (parentRow) {
-        parentRow.classList.toggle("is-done", checkbox.checked);
-      }
-      updateTaskSummary();
-    });
-  });
-
-  updateTaskSummary();
 })();

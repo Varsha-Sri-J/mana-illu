@@ -45,7 +45,7 @@
         <div class="sidebar-brand">
           <div class="family-logo-frame">
             <img
-              src="{{ url_for('static', filename='images/family-logo.jpg') }}"
+              src="{{ url_for('static', filename=logo_filename) }}"
               alt="మన ఇల్లు కుటుంబ చిత్రం — Mana Illu Family Portrait"
               class="family-logo-img"
             />
@@ -58,7 +58,11 @@
 
         <div class="sidebar-section-label">ఇంటి సమాచారం • Home Hub</div>
         <nav class="sidebar-nav">
-          <a href="{{ url_for('dashboard.index') }}" class="nav-item is-active" aria-current="page">
+          <a
+            href="{{ url_for('dashboard.index') }}"
+            class="nav-item {% if request.endpoint == 'dashboard.index' %}is-active{% endif %}"
+            {% if request.endpoint == 'dashboard.index' %}aria-current="page"{% endif %}
+          >
             <span class="nav-item-text">
               <span class="nav-te">ముఖ్యాంశాలు</span>
               <span class="nav-en">Dashboard</span>
@@ -66,15 +70,19 @@
             <span class="nav-tag">ఇల్లు</span>
           </a>
 
-          <div class="sidebar-section-label">రాబోయే విభాగాలు • Upcoming</div>
-
-          <button type="button" class="nav-item js-coming-soon" data-feature="ఇంటి పనులు (Tasks &amp; Chores)">
+          <a
+            href="{{ url_for('tasks.index') }}"
+            class="nav-item {% if request.endpoint == 'tasks.index' %}is-active{% endif %}"
+            {% if request.endpoint == 'tasks.index' %}aria-current="page"{% endif %}
+          >
             <span class="nav-item-text">
               <span class="nav-te">ఇంటి పనులు</span>
               <span class="nav-en">Tasks &amp; Chores</span>
             </span>
-            <span class="nav-tag">త్వరలో</span>
-          </button>
+            <span class="nav-tag">పనులు</span>
+          </a>
+
+          <div class="sidebar-section-label">రాబోయే విభాగాలు • Upcoming</div>
 
           <button type="button" class="nav-item js-coming-soon" data-feature="కిరాణా జాబితా (Groceries)">
             <span class="nav-item-text">
@@ -144,7 +152,7 @@
         <div class="mobile-brand">
           <div class="mobile-logo-frame">
             <img
-              src="{{ url_for('static', filename='images/family-logo.jpg') }}"
+              src="{{ url_for('static', filename=logo_filename) }}"
               alt="మన ఇల్లు"
               class="family-logo-img"
             />

@@ -4,23 +4,14 @@ A warm, bilingual (Telugu & English) smart home and family management web applic
 
 ---
 
-## Phase 1 Scope
+## Phase 1 & Phase 2 Scope
 
-Phase 1 establishes the **modular application foundation** and the **main home dashboard** using placeholder data:
-
-- **Application Factory & Blueprints**: Clean separation of config, extensions, blueprints, templates, and static assets.
-- **Database Ready**: Configured with `Flask-SQLAlchemy` using local SQLite (`instance/mana_illu.db`) by default, with `DATABASE_URL` support for PostgreSQL migration in later phases.
-- **Warm Household Aesthetic**: Cream, earthy brown, muted terracotta, and olive green palette with **Warm Light** and **Evening Dark** modes.
-- **Living-Room & Mobile Dashboard**:
-  - Live date, time, and Telugu weekday
-  - Time-aware Telugu & English greeting
-  - Weather placeholder card
-  - Bilingual daily family quote
-  - Room status preview cards (ESP32-ready layout)
-  - Today's schedule
-  - Interactive household tasks checklist (client-side state in Phase 1)
-  - Grocery reminders
-  - Family announcements board
+- **Phase 1 — Foundation & Dashboard**: Application factory, Flask Blueprints, vintage Telugu newspaper + Andhra verandah aesthetic, Warm Light & Evening Dark themes, live Telugu clock/greeting, weather placeholder, daily quote, room status preview, schedule, groceries, and family noticeboard.
+- **Phase 2 — SQLite Database & Family Task Manager**:
+  - Automatic SQLite database initialization at `instance/mana_illu.db` via `app/database.py` with foreign keys and constraints.
+  - Seeded placeholder `family_members` profiles (`Amma`, `Nanna`, `Akka`, `Thammudu`) and persistent `tasks` table.
+  - Dedicated `tasks` blueprint (`/tasks`, `/api/tasks`, `/api/family`, plus `POST`/`PUT`/`DELETE`/`PATCH` endpoints).
+  - Live async task creation, editing, deletion, completion toggling, shared/personal classification, priority, due date, and member/status filtering directly on the dashboard and on `/tasks`.
 
 ---
 
@@ -36,28 +27,40 @@ mana-illu/
 ├── run.py                    # Local development & home LAN server entry point
 └── app/
     ├── __init__.py           # Flask application factory (create_app)
-    ├── extensions.py         # Shared SQLAlchemy db instance
+    ├── database.py           # SQLite initialization, schema & seed data
+    ├── extensions.py         # Shared extension hooks
     ├── blueprints/
     │   ├── __init__.py       # Central blueprint registration
-    │   └── dashboard/
-    │       ├── __init__.py   # Dashboard blueprint definition
-    │       ├── routes.py     # Dashboard view route (/)
-    │       └── placeholder_data.py
+    │   ├── dashboard/
+    │   │   ├── __init__.py   # Dashboard blueprint definition
+    │   │   ├── routes.py     # Dashboard view route (/)
+    │   │   └── placeholder_data.py
+    │   └── tasks/
+    │       ├── __init__.py   # Tasks blueprint definition
+    │       ├── routes.py     # Task CRUD & JSON API routes
+    │       └── services.py   # Parameterized SQL queries & validation
     ├── templates/
     │   ├── base.html         # Shared shell, sidebar, theme loader & mobile topbar
-    │   └── dashboard/
-    │       └── index.html    # Responsive home dashboard
+    │   ├── partials/
+    │   │   ├── _task_row.html
+    │   │   └── _task_edit_modal.html
+    │   ├── dashboard/
+    │   │   └── index.html    # Responsive home dashboard
+    │   └── tasks/
+    │       └── index.html    # Dedicated family task manager
     └── static/
         ├── images/
-        │   ├── family-logo.jpg              # Local family portrait logo (gitignored)
+        │   ├── family-logo-default.svg      # Generic non-personal fallback emblem
         │   └── andhra-verandah-bg.svg       # Nostalgic Andhra verandah & coconut backdrop
         ├── css/
         │   ├── variables.css # Light & dark theme design tokens
-        │   ├── base.css      # Layout, sidebar navigation & reusable card/badge styles
-        │   └── dashboard.css # Dashboard grid & widget styles
+        │   ├── base.css      # Layout, sidebar navigation & reusable panel styles
+        │   ├── dashboard.css # Dashboard grid & widget styles
+        │   └── tasks.css     # Task manager & modal styles
         └── js/
             ├── theme.js      # Theme persistence, mobile drawer & coming-soon toast
-            └── dashboard.js  # Live clock, Telugu greeting updates & task counter
+            ├── dashboard.js  # Live clock & Telugu greeting updates
+            └── tasks.js      # Async task CRUD, filtering & profile selector
 ```
 
 ---

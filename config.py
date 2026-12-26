@@ -24,6 +24,7 @@ class BaseConfig:
     APP_NAME_TELUGU = "మన ఇల్లు"
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-mana-illu-change-in-production")
 
+    DATABASE_PATH = str(INSTANCE_DIR / "mana_illu.db")
     SQLALCHEMY_DATABASE_URI = _normalize_database_url(os.environ.get("DATABASE_URL"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {

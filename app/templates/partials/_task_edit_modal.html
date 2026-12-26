@@ -1,0 +1,74 @@
+{# Shared modal for editing an existing family task #}
+<div class="task-modal-backdrop" id="taskEditModal" hidden aria-hidden="true">
+  <div class="paper-panel task-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title-te" id="editModalTitle">పనిని సవరించండి</h3>
+        <span class="panel-title-en">Edit Household Task</span>
+      </div>
+      <button type="button" class="task-action-btn" id="closeEditModalBtn">మూసివేయి • Close</button>
+    </div>
+
+    <form id="taskEditForm" class="task-form-grid">
+      <input type="hidden" id="editTaskId" name="id" />
+
+      <div class="form-field form-span-full">
+        <label for="editTaskTitle">పని పేరు • Task Title *</label>
+        <input type="text" id="editTaskTitle" name="title" maxlength="200" required />
+      </div>
+
+      <div class="form-field form-span-full">
+        <label for="editTaskDescription">వివరాలు • Description</label>
+        <textarea id="editTaskDescription" name="description" rows="2"></textarea>
+      </div>
+
+      <div class="form-field">
+        <label for="editTaskAssignee">ఎవరికి • Assign To</label>
+        <select id="editTaskAssignee" name="assigned_to">
+          <option value="">అందరూ / Unassigned</option>
+          {% for member in family_members %}
+          <option value="{{ member.id }}">{{ member.name_te }} ({{ member.name }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="editTaskType">రకం • Type</label>
+        <select id="editTaskType" name="task_type">
+          <option value="shared">ఉమ్మడి • Shared</option>
+          <option value="personal">వ్యక్తిగత • Personal</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="editTaskPriority">ప్రాధాన్యత • Priority</label>
+        <select id="editTaskPriority" name="priority">
+          <option value="high">అధిక • High</option>
+          <option value="medium">మధ్యస్థ • Medium</option>
+          <option value="low">సాధారణ • Low</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="editTaskDueDate">గడువు తేదీ • Due Date</label>
+        <input type="date" id="editTaskDueDate" name="due_date" />
+      </div>
+
+      <div class="form-field">
+        <label for="editTaskStatus">స్థితి • Status</label>
+        <select id="editTaskStatus" name="status">
+          <option value="pending">బాకీ • Pending</option>
+          <option value="completed">పూర్తి • Completed</option>
+        </select>
+      </div>
+
+      <div class="form-actions form-span-full">
+        <p class="form-error" id="editFormError" role="alert" hidden></p>
+        <div class="form-btn-group">
+          <button type="button" class="btn-secondary" id="cancelEditModalBtn">రద్దు • Cancel</button>
+          <button type="submit" class="btn-primary">మార్పులు సేవ్ చేయి • Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
